@@ -184,10 +184,10 @@ function renderGrid(){
   let list=PRODUCTS.filter(p=>(activeCat==="All"||p.cat===activeCat)&&p.name.toLowerCase().includes(query.toLowerCase()));
   $("gridTitle").textContent=query?`“${query}” — ${list.length}টি পণ্য`:(activeCat==="All"?"All Products":activeCat);
   $("grid").innerHTML=list.length?list.map(p=>`
-   <article class="card"><div class="tile">${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" alt="${p.name}" loading="lazy">`:p.em}</div><div class="body">
+   <article class="card" style="cursor:pointer" onclick="location.href='/product.html?id=${p.id}'"><div class="tile">${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" alt="${p.name}" loading="lazy">`:p.em}</div><div class="body">
     <div class="catname">${p.cat}</div><h3>${p.name}</h3>
     <div><span class="price">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span><span class="off">-${Math.round((1-p.price/p.old)*100)}%</span>`:""}</div>
-    <div class="row"><button class="add" onclick="addCart(${p.id})">অর্ডার করুন</button><button class="view" onclick="quickView(${p.id})">Details</button></div>
+    <div class="row"><button class="add" onclick="event.stopPropagation();addCart(${p.id})">অর্ডার করুন</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${p.id}'">Details</button></div>
    </div></article>`).join(""):`<div class="empty">কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
 }
 function saveCart(){localStorage.setItem("mdstore_cart",JSON.stringify(cart));renderCart()}
