@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD Store — Fast Online Shopping in Bangladesh</title>
+<meta name="description" content="MD Store static eCommerce clone — GitHub থেকে Cloudflare Pages-এ live। Fashion, Electronics, Home & Living, Beauty products with Cash on Delivery.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f7f9;color:#111827}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.topbar{background:#14532d;color:#fff;font-size:13px;padding:7px 16px;text-align:center}
+header{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.hwrap{max-width:1200px;margin:auto;display:flex;gap:16px;align-items:center;padding:14px 16px}
+.logo{font-size:26px;font-weight:900;color:#14532d;white-space:nowrap}.logo span{color:#f59e0b}
+.logo small{display:block;font-size:11px;font-weight:600;color:#6b7280;letter-spacing:.04em}
+.search{flex:1;display:flex;border:2px solid #14532d;border-radius:999px;overflow:hidden;background:#fff}
+.search input{flex:1;border:0;outline:0;padding:11px 16px;font-size:15px;min-width:0}
+.search button{border:0;background:#14532d;color:#fff;padding:0 20px;font-weight:700}
+.cartbtn{position:relative;border:0;background:#fef3c7;border-radius:999px;padding:11px 18px;font-weight:800}
+.cartbtn b{position:absolute;top:-7px;right:-4px;background:#dc2626;color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+nav{background:#166534;color:#fff}nav .nwrap{max-width:1200px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav button{background:none;border:0;color:#fff;padding:11px 14px;font-weight:650;white-space:nowrap}nav button.active,nav button:hover{background:rgba(255,255,255,.16)}
+main{max-width:1200px;margin:auto;padding:18px 16px 40px}
+.hero{border-radius:24px;background:linear-gradient(120deg,#14532d,#16a34a 55%,#f59e0b);color:#fff;padding:44px 34px;display:flex;justify-content:space-between;gap:20px;align-items:center;overflow:hidden}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px;line-height:1.12}.hero p{margin:0;font-size:17px;opacity:.94;max-width:560px;line-height:1.6}
+.hero .big{font-size:110px;line-height:1}.cta{display:inline-block;margin-top:20px;background:#fff;color:#14532d;font-weight:900;padding:13px 24px;border-radius:999px;border:0}
+h2{font-size:24px;margin:34px 0 14px;display:flex;justify-content:space-between;align-items:center}h2 a{font-size:14px;color:#166534}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);border:0;padding:0;text-align:left}
+.cat img{width:100%;height:130px;object-fit:cover;display:block}.cat div{padding:13px 15px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column}
+.tile{height:170px;display:grid;place-items:center;font-size:76px;background:linear-gradient(135deg,#ecfdf5,#fef3c7)}
+.card .body{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{margin:0;font-size:16px;line-height:1.35}.catname{font-size:12px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.price{font-size:19px;font-weight:900;color:#14532d}.old{font-size:14px;color:#9ca3af;text-decoration:line-through;font-weight:600;margin-left:6px}
+.off{background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.card .row{display:flex;gap:8px;margin-top:auto}.add{flex:1;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:11px;font-weight:850}.add:hover{background:#15803d}
+.view{background:#f3f4f6;border:0;border-radius:12px;padding:11px 13px;font-weight:750}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.feat{background:#fff;border-radius:18px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.feat .ic{font-size:34px}.feat h3{margin:10px 0 6px}.feat p{margin:0;color:#4b5563;line-height:1.6}
+.brands{display:flex;gap:10px;flex-wrap:wrap}.brands span{background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+footer{background:#111827;color:#d1d5db;margin-top:44px}footer .fwrap{max-width:1200px;margin:auto;padding:34px 16px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer h4{color:#fff;margin:0 0 10px}footer p,footer li{line-height:1.7}footer ul{list-style:none;padding:0;margin:0}
+.drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.open{display:block}.shade{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.panel{position:absolute;top:0;right:0;height:100%;width:min(420px,94vw);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.panel header{position:static;box-shadow:none;border-bottom:1px solid #e5e7eb;padding:16px;display:flex;justify-content:space-between;align-items:center}.panel h3{margin:0;font-size:20px}
+.x{border:0;background:#f3f4f6;border-radius:999px;width:36px;height:36px;font-size:18px}
+.items{flex:1;overflow:auto;padding:14px 16px}.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6}.item .em{font-size:38px}.item h4{margin:0 0 4px;font-size:15px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:7px}.qty button{width:28px;height:28px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-weight:900}
+.totals{border-top:1px solid #e5e7eb;padding:16px}.totals div{display:flex;justify-content:space-between;margin:6px 0}.totals .grand{font-size:19px;font-weight:900}
+.checkout{width:100%;background:#16a34a;color:#fff;border:0;border-radius:14px;padding:15px;font-weight:900;font-size:16px;margin-top:10px}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px}.modal.open{display:grid}
+.box{position:relative;background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:24px}
+.box h3{margin:0 34px 6px 0;font-size:22px}.box label{display:block;font-weight:750;margin:14px 0 6px}
+.box input,.box textarea,.box select{width:100%;border:1.5px solid #d1d5db;border-radius:12px;padding:12px;font:inherit}
+.note{background:#fef3c7;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.55;margin-top:14px}
+.success{text-align:center;padding:12px 0}.success .tick{font-size:64px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#111827;color:#fff;padding:13px 20px;border-radius:999px;font-weight:750;z-index:80;transition:.25s;opacity:0}.toast.show{transform:translateX(-50%);opacity:1}
+.empty{grid-column:1/-1;text-align:center;color:#6b7280;padding:36px;background:#fff;border-radius:18px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.hwrap{flex-wrap:wrap}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.hero{padding:30px 22px}.hero .big{display:none}footer .fwrap{grid-template-columns:1fr}.tile{height:130px;font-size:58px}}
+</style>
+</head>
+<body>
+<div class="topbar">🚚 সারা দেশে Cash on Delivery &nbsp;•&nbsp; ঢাকার ভিতরে ডেলিভারি ৳60 &nbsp;•&nbsp; ৳2,000+ অর্ডারে ঢাকায় ফ্রি ডেলিভারি</div>
+<header>
+  <div class="hwrap">
+    <a class="logo" href="#">MD <span>Store</span><small>অনলাইন শপিং</small></a>
+    <form class="search" id="searchForm"><input id="searchInput" placeholder="পণ্য খুঁজুন… যেমন: Saree, Mouse, Hair Oil"><button type="submit">খুঁজুন</button></form>
+    <button class="cartbtn" id="openCart">🛒 কার্ট <b id="cartCount">0</b></button>
+  </div>
+  <nav><div class="nwrap" id="nav"></div></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1>Fast Online Shopping<br>in Bangladesh</h1>
+      <p>Fashion, Electronics, Home &amp; Living আর Beauty — সব পণ্য এক জায়গায়, Cash on Delivery-তে ঘরে বসে অর্ডার করুন।</p>
+      <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">এখনই কেনাকাটা করুন</button>
+    </div>
+    <div class="big">🛍️</div>
+  </section>
+
+  <h2>Categories</h2>
+  <section class="cats" id="cats"></section>
+
+  <h2 id="products"><span id="gridTitle">All Products</span></h2>
+  <section class="grid" id="grid"></section>
+
+  <section class="features">
+    <div class="feat"><div class="ic">🚚</div><h3>দ্রুত শিপিং ও ডেলিভারি</h3><p>দ্রুত ও নির্ভরযোগ্যভাবে আপনার ঠিকানায় পৌঁছে দেওয়া হয়।</p></div>
+    <div class="feat"><div class="ic">🎧</div><h3>২৪/৭ কাস্টমার সাপোর্ট</h3><p>যেকোনো প্রশ্নের জন্য দিনরাত আমাদের সাথে যোগাযোগ করুন।</p></div>
+    <div class="feat"><div class="ic">↩️</div><h3>সহজ রিটার্ন পলিসি</h3><p>পণ্য পছন্দ না হলে বা কোনো সমস্যা হলে রিটার্ন দেওয়ার ব্যবস্থা আছে।</p></div>
+  </section>
+
+  <h2>ব্র্যান্ড</h2>
+  <section class="brands"><span>Apex</span><span>Bata</span><span>Samsung</span><span>Xiaomi</span><span>Walton</span><span>Aarong</span><span>Yellow</span><span>Ecstasy</span></section>
+</main>
+
+<footer><div class="fwrap">
+  <div><h4>MD Store</h4><p>Fast Online Shopping in Bangladesh. এটি GitHub + Cloudflare Pages-এ live করা static eCommerce clone demo।</p></div>
+  <div><h4>যোগাযোগ</h4><ul><li>📞 01318630088</li><li>✉️ info@webitfirm.com</li><li>📍 Mirpur 12, Dhaka 1216</li></ul></div>
+  <div><h4>ডেলিভারি চার্জ</h4><ul><li>ঢাকার ভিতরে: ৳60</li><li>ঢাকার বাইরে: ৳120</li><li>৳2,000+ অর্ডারে ঢাকায় ফ্রি</li></ul></div>
+</div></footer>
+
+<div class="drawer" id="drawer"><div class="shade" onclick="closeCart()"></div>
+  <aside class="panel">
+    <header><h3>🛒 আপনার কার্ট</h3><button class="x" onclick="closeCart()">✕</button></header>
+    <div class="items" id="cartItems"></div>
+    <div class="totals">
+      <label style="font-weight:750">ডেলিভারি এলাকা
+        <select id="area" style="width:100%;margin-top:6px;border:1.5px solid #d1d5db;border-radius:12px;padding:11px;font:inherit">
+          <option value="dhaka">ঢাকার ভিতরে</option><option value="outside">ঢাকার বাইরে</option>
+        </select></label>
+      <div><span>Subtotal</span><b id="subTotal">৳0</b></div>
+      <div><span>Delivery charge</span><b id="delCharge">৳0</b></div>
+      <div class="grand"><span>Total</span><span id="grandTotal">৳0</span></div>
+      <button class="checkout" id="toCheckout">অর্ডার করুন →</button>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal"><div class="shade" onclick="closeModal()"></div><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=[
+ {name:"Fashion",img:"https://ebazar24.xyz/storage/categories/Hb2TBnK3YRFKdMmKNVQUdpMdMsg5Ia6GXzU0ywal.webp"},
+ {name:"Electronics",img:"https://ebazar24.xyz/storage/categories/uLRQLqnohYY60vCbYHmrdWPZC9IyTjNLtPJlfjzz.webp"},
+ {name:"Home & Living",img:"https://ebazar24.xyz/storage/categories/yS8DXnWsPEdYCw4OMOV2ETv1EYSovl5OGwibCALc.webp"},
+ {name:"Beauty & Personal Care",img:"https://ebazar24.xyz/storage/categories/aZeuJo6D0n3gZ2q72VLmtyV59J2urcNUp2WpqYLN.webp"}];
+const PRODUCTS=[
+ {id:1,name:"Women's Salwar Kameez",cat:"Fashion",price:1000,old:1500,em:"👗"},
+ {id:2,name:"Women's Jamdani Saree",cat:"Fashion",price:4990,old:5990,em:"🥻"},
+ {id:3,name:"Women's Leather Handbag",cat:"Fashion",price:2490,old:0,em:"👜"},
+ {id:4,name:"Women's Heeled Sandal",cat:"Fashion",price:1690,old:0,em:"👠"},
+ {id:5,name:"Wireless Optical Mouse",cat:"Electronics",price:1190,old:1490,em:"🖱️"},
+ {id:6,name:"USB-C Braided Cable 1m",cat:"Electronics",price:490,old:0,em:"🔌"},
+ {id:7,name:"Clear Phone Case",cat:"Electronics",price:390,old:0,em:"📱"},
+ {id:8,name:"Ceramic Tea Cup Set of 6",cat:"Home & Living",price:1290,old:0,em:"☕"},
+ {id:9,name:"Non-Stick Frying Pan 28cm",cat:"Home & Living",price:1290,old:1590,em:"🍳"},
+ {id:10,name:"Dinner Set 32 Pcs",cat:"Home & Living",price:4990,old:0,em:"🍽️"},
+ {id:11,name:"Stainless Steel Bottle 1L",cat:"Home & Living",price:890,old:0,em:"🍶"},
+ {id:12,name:"Cotton Bath Towel Set",cat:"Beauty & Personal Care",price:990,old:0,em:"🧖"},
+ {id:13,name:"Men's Grooming Kit",cat:"Beauty & Personal Care",price:1590,old:1990,em:"🪒"},
+ {id:14,name:"Sunscreen SPF 50 100ml",cat:"Beauty & Personal Care",price:850,old:0,em:"🧴"},
+ {id:15,name:"Herbal Hair Oil 200ml",cat:"Beauty & Personal Care",price:690,old:0,em:"🌿"},
+ {id:16,name:"Matte Lipstick Set of 4",cat:"Beauty & Personal Care",price:1190,old:0,em:"💄"}];
+let activeCat="All",query="",cart=JSON.parse(localStorage.getItem("mdstore_cart")||"{}");
+const money=n=>"৳"+n.toLocaleString("en-IN");
+const $=id=>document.getElementById(id);
+function renderNav(){
+  const names=["All",...CATS.map(c=>c.name)];
+  $("nav").innerHTML=names.map(n=>`<button class="${n===activeCat?'active':''}" onclick="setCat('${n}')">${n==="All"?"সব পণ্য":n}</button>`).join("");
+  $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name}');document.getElementById('products').scrollIntoView({behavior:'smooth'})"><img src="${c.img}" alt="${c.name}" loading="lazy"><div>${c.name}</div></button>`).join("");
+}
+function setCat(n){activeCat=n;renderNav();renderGrid()}
+function renderGrid(){
+  let list=PRODUCTS.filter(p=>(activeCat==="All"||p.cat===activeCat)&&p.name.toLowerCase().includes(query.toLowerCase()));
+  $("gridTitle").textContent=query?`“${query}” — ${list.length}টি পণ্য`:(activeCat==="All"?"All Products":activeCat);
+  $("grid").innerHTML=list.length?list.map(p=>`
+   <article class="card"><div class="tile">${p.em}</div><div class="body">
+    <div class="catname">${p.cat}</div><h3>${p.name}</h3>
+    <div><span class="price">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span><span class="off">-${Math.round((1-p.price/p.old)*100)}%</span>`:""}</div>
+    <div class="row"><button class="add" onclick="addCart(${p.id})">অর্ডার করুন</button><button class="view" onclick="quickView(${p.id})">Details</button></div>
+   </div></article>`).join(""):`<div class="empty">কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
+}
+function saveCart(){localStorage.setItem("mdstore_cart",JSON.stringify(cart));renderCart()}
+function addCart(id){cart[id]=(cart[id]||0)+1;saveCart();toast("কার্টে যোগ হয়েছে ✅")}
+function setQty(id,q){if(q<=0)delete cart[id];else cart[id]=q;saveCart()}
+function cartList(){return Object.entries(cart).map(([id,q])=>({p:PRODUCTS.find(x=>x.id==id),q})).filter(x=>x.p)}
+function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const area=$("area").value;let del=sub===0?0:(area==="dhaka"?(sub>=2000?0:60):120);return{sub,del,grand:sub+del}}
+function renderCart(){
+  const list=cartList();$("cartCount").textContent=list.reduce((s,x)=>s+x.q,0);
+  $("cartItems").innerHTML=list.length?list.map(({p,q})=>`
+   <div class="item"><div class="em">${p.em}</div><div style="flex:1"><h4>${p.name}</h4>
+   <div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
+   <div class="qty"><button onclick="setQty(${p.id},${q-1})">−</button><b>${q}</b><button onclick="setQty(${p.id},${q+1})">+</button>
+   <button style="width:auto;padding:0 10px" onclick="setQty(${p.id},0)">বাদ দিন</button></div></div></div>`).join("")
+   :`<p style="text-align:center;color:#6b7280;padding:30px 0">কার্ট খালি। পছন্দের পণ্যে “অর্ডার করুন” চাপুন।</p>`;
+  const t=totals();$("subTotal").textContent=money(t.sub);$("delCharge").textContent=t.sub&&t.del===0?"ফ্রি 🎉":money(t.del);$("grandTotal").textContent=money(t.grand);
+}
+function openCart(){$("drawer").classList.add("open")}function closeCart(){$("drawer").classList.remove("open")}
+function closeModal(){$("modal").classList.remove("open")}
+function quickView(id){const p=PRODUCTS.find(x=>x.id===id);
+  $("modalBox").innerHTML=`<button class="x" style="float:right" onclick="closeModal()">✕</button>
+   <div class="tile" style="border-radius:16px">${p.em}</div><div class="catname" style="margin-top:14px">${p.cat}</div>
+   <h3>${p.name}</h3><div><span class="price">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span>`:""}</div>
+   <p style="color:#4b5563;line-height:1.65">Cash on Delivery — পণ্য হাতে পেয়ে টাকা পরিশোধ করুন। ঢাকার ভিতরে ডেলিভারি ৳60 (৳2,000+ অর্ডারে ফ্রি), ঢাকার বাইরে ৳120।</p>
+   <button class="checkout" onclick="addCart(${p.id});closeModal();openCart()">অর্ডার করুন</button>`;
+  $("modal").classList.add("open")}
+function checkout(){
+  if(!cartList().length){toast("আগে কার্টে পণ্য যোগ করুন");return}
+  const t=totals();closeCart();
+  $("modalBox").innerHTML=`<button class="x" style="float:right" onclick="closeModal()">✕</button>
+   <h3>Please fillup contact &amp; delivery address</h3>
+   <form id="orderForm">
+    <label>আপনার নাম</label><input required name="name" placeholder="নাম লিখুন">
+    <label>Mobile number</label><input required name="mobile" inputmode="tel" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX">
+    <label>পুরো ঠিকানা</label><textarea required name="address" rows="3" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
+    <div class="note">মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি":money(t.del)}<br>
+    ⚠️ এটি static demo clone — অর্ডারটি শুধু এই browser-এ সংরক্ষিত হবে, আসল store-এ যাবে না।</div>
+    <button class="checkout" type="submit">অর্ডার নিশ্চিত করুন</button>
+   </form>`;
+  $("modal").classList.add("open");
+  $("orderForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const order={no:"MD"+Date.now().toString().slice(-8),name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),items:cartList().map(x=>({name:x.p.name,qty:x.q,price:x.p.price})),total:t.grand,at:new Date().toISOString()};
+    const orders=JSON.parse(localStorage.getItem("mdstore_orders")||"[]");orders.push(order);localStorage.setItem("mdstore_orders",JSON.stringify(orders));
+    cart={};saveCart();
+    $("modalBox").innerHTML=`<div class="success"><div class="tick">✅</div><h3>ধন্যবাদ, ${order.name}!</h3>
+     <p>আপনার demo অর্ডার নম্বর: <b>${order.no}</b><br>মোট: <b>${money(order.total)}</b> (Cash on Delivery)</p>
+     <button class="checkout" onclick="closeModal()">কেনাকাটা চালিয়ে যান</button></div>`};}
+let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+$("openCart").onclick=openCart;$("toCheckout").onclick=checkout;$("area").onchange=renderCart;
+$("searchForm").onsubmit=e=>{e.preventDefault();query=$("searchInput").value.trim();renderGrid();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
+$("searchInput").oninput=e=>{query=e.target.value.trim();renderGrid()};
+renderNav();renderGrid();renderCart();
+</script>
+</body>
+</html>
