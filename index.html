@@ -25,7 +25,7 @@ header{position:sticky;top:10px;z-index:40;max-width:1220px;margin:10px auto 0;p
 .search{flex:1;display:flex;border:1.5px solid rgba(22,163,74,.45);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 #fff}
 .search input{flex:1;border:0;outline:0;padding:12px 17px;font-size:15px;min-width:0;background:transparent;font-family:inherit}
 .search button{border:0;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;padding:0 22px;font-weight:700}
-.cartbtn{position:relative;border:1px solid rgba(245,158,11,.5);background:rgba(254,243,199,.75);backdrop-filter:blur(10px);border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:0 8px 20px rgba(245,158,11,.25)}
+.cartbtn{position:relative;width:50px;height:50px;flex:0 0 auto;display:grid;place-items:center;border:1px solid rgba(245,158,11,.55);background:rgba(254,243,199,.78);backdrop-filter:blur(10px);border-radius:999px;padding:0;color:#14532d;box-shadow:0 10px 24px rgba(245,158,11,.28);transition:.2s}.cartbtn:hover{transform:translateY(-1px)}.cartbtn svg{width:24px;height:24px;display:block}
 .cartbtn b{position:absolute;top:-7px;right:-4px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;box-shadow:0 4px 10px rgba(220,38,38,.4)}
 nav{background:rgba(20,83,45,.78);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px);color:#fff;border:1px solid rgba(255,255,255,.35);border-top:0;border-radius:0 0 22px 22px;box-shadow:0 18px 40px rgba(15,23,42,.12)}
 nav .nwrap{display:flex;gap:4px;overflow-x:auto;padding:5px 12px}
@@ -85,8 +85,8 @@ header.compact .hwrap{padding:8px 16px;border-radius:20px}
 header.compact .logo{font-size:21px}header.compact .logo small{display:none}
 header.compact nav{max-height:0;opacity:0;overflow:hidden;border:0;box-shadow:none}
 nav{max-height:60px;transition:max-height .28s ease,opacity .28s ease}
-header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8px 15px}
-.floatcart{position:fixed;right:16px;bottom:18px;z-index:55;border:1px solid rgba(255,255,255,.85);background:rgba(22,163,74,.88);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 18px 38px rgba(22,163,74,.42);opacity:0;transform:translateY(16px);pointer-events:none;transition:.28s}
+header.compact .search input{padding:8px 15px}header.compact .cartbtn{width:44px;height:44px}
+.floatcart{position:fixed;right:16px;bottom:18px;z-index:55;width:60px;height:60px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border-radius:999px;padding:0;box-shadow:0 18px 38px rgba(22,163,74,.45);opacity:0;transform:translateY(16px) scale(.92);pointer-events:none;transition:.28s}.floatcart svg{width:28px;height:28px;display:block}.floatcart b{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:2px solid #fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800}
 .floatcart.show{opacity:1;transform:none;pointer-events:auto}
 body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .features,body.catmode #brandTitle,body.catmode .brands{display:none}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
@@ -108,7 +108,7 @@ body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .featu
   <div class="hwrap">
     <a class="logo" href="/" onclick="setCat('All');return false">MD <span>Store</span><small>অনলাইন শপিং</small></a>
     <form class="search" id="searchForm"><input id="searchInput" placeholder="পণ্য খুঁজুন… যেমন: Saree, Mouse, Hair Oil"><button type="submit">খুঁজুন</button></form>
-    <button class="cartbtn" id="openCart">🛒 কার্ট <b id="cartCount">0</b></button>
+    <button class="cartbtn" id="openCart" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3h2l2.6 12.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 7H6"/></svg><b id="cartCount">0</b></button>
   </div>
   <nav><div class="nwrap" id="nav"></div></nav>
 </header>
@@ -145,7 +145,7 @@ body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .featu
   <div><h4>ডেলিভারি চার্জ</h4><ul><li>ঢাকার ভিতরে: ৳60</li><li>ঢাকার বাইরে: ৳120</li><li>৳2,000+ অর্ডারে ঢাকায় ফ্রি</li></ul></div>
 </div></footer>
 
-<button class="floatcart" id="floatCart" onclick="openCart()">🛒 কার্ট (<span id="floatCount">0</span>)</button>
+<button class="floatcart" id="floatCart" onclick="openCart()" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2.5 3h2l2.6 12.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 7H6"/></svg><b id="floatCount">0</b></button>
 <div class="drawer" id="drawer"><div class="shade" onclick="closeCart()"></div>
   <aside class="panel">
     <header><h3>🛒 আপনার কার্ট</h3><button class="x" onclick="closeCart()">✕</button></header>
@@ -217,7 +217,7 @@ function setQty(id,q){if(q<=0)delete cart[id];else cart[id]=q;saveCart()}
 function cartList(){return Object.entries(cart).map(([id,q])=>({p:PRODUCTS.find(x=>x.id==id),q})).filter(x=>x.p)}
 function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const area=$("area").value;let del=sub===0?0:(area==="dhaka"?(sub>=2000?0:60):120);return{sub,del,grand:sub+del}}
 function renderCart(){
-  const list=cartList();const cc=list.reduce((s,x)=>s+x.q,0);$("cartCount").textContent=cc;const fc=$("floatCount");if(fc)fc.textContent=cc;
+  const list=cartList();const cc=list.reduce((s,x)=>s+x.q,0);const badge=$("cartCount");badge.textContent=cc;badge.style.display=cc?"grid":"none";const fc=$("floatCount");if(fc)fc.textContent=cc;const fb=$("floatCart");if(fb)fb.classList.toggle("show",cc>0);
   $("cartItems").innerHTML=list.length?list.map(({p,q})=>`
    <div class="item"><div class="em">${p.em}</div><div style="flex:1"><h4>${p.name}</h4>
    <div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
@@ -269,7 +269,6 @@ window.addEventListener("scroll",()=>{const y=window.scrollY;
   headerEl.classList.toggle("compact",y>70);
   if(y>170&&y>lastY+4)headerEl.classList.add("hide");
   else if(y<lastY-4||y<=170)headerEl.classList.remove("hide");
-  $("floatCart").classList.toggle("show",y>320);
   lastY=y},{passive:true});
 fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d.products&&d.products.length){PRODUCTS=d.products.map(p=>({id:p.id,name:p.name,cat:p.category,price:p.price,old:p.old_price||0,em:p.emoji||"🛍️",image_ids:p.image_ids||[]}));renderGrid()}}).catch(()=>{});
 </script>
