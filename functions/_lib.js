@@ -24,7 +24,13 @@ export const DEFAULT_SETTINGS = {
   free_delivery_min: "2000",
 };
 
+let catalogReady = false;
 export async function ensureCatalog(env) {
+  if (catalogReady) return;
+  try {
+    const ready = await env.DB.prepare("SELECT value FROM settings WHERE key='_ready'").first();
+    if (ready) { catalogReady = true; return; }
+  } catch {}
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sizes(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)"),
@@ -54,6 +60,8 @@ export async function ensureCatalog(env) {
   }
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS))
     await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)").bind(key, value).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('_ready','1')").run();
+  catalogReady = true;
 }
 
 export async function catalogData(env, admin = false) {
@@ -66,6 +74,6 @@ export async function catalogData(env, admin = false) {
     env.DB.prepare("SELECT key,value FROM settings").all(),
   ]);
   const settings = { ...DEFAULT_SETTINGS };
-  for (const row of settingRows.results) settings[row.key] = row.value;
+  for (const row of settingRows.results) if (!row.key.startsWith("_")) settings[row.key] = row.value;
   return { categories: categories.results, sizes: sizes.results, colors: colors.results, settings };
 }
