@@ -21,7 +21,7 @@ main{max-width:1200px;margin:auto;padding:22px 16px 44px}
 .glass{background:rgba(255,255,255,.58);backdrop-filter:blur(20px) saturate(1.45);border:1px solid rgba(255,255,255,.88);border-radius:28px;box-shadow:0 24px 54px rgba(15,23,42,.12)}
 .single{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:28px}
 .mainimg{height:460px;border-radius:24px;overflow:hidden;display:grid;place-items:center;font-size:150px;background:linear-gradient(135deg,rgba(220,252,231,.92),rgba(254,243,199,.92));border:1px solid rgba(255,255,255,.9)}
-.mainimg img{width:100%;height:100%;object-fit:cover;display:block}
+.mainimg img{width:100%;height:100%;object-fit:contain;display:block;padding:10px}
 .gallery{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.gallery img{width:76px;height:76px;object-fit:cover;border-radius:16px;cursor:pointer;border:3px solid transparent;box-shadow:0 10px 22px rgba(15,23,42,.14)}
 .gallery img.active,.gallery img:hover{border-color:#16a34a}
 .catname{font-size:12px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
@@ -44,10 +44,10 @@ section.block{margin-top:22px;padding:26px}section.block h2{margin:0 0 12px;font
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:rgba(255,255,255,.60);backdrop-filter:blur(18px) saturate(1.45);border:1px solid rgba(255,255,255,.85);border-radius:24px;overflow:hidden;box-shadow:0 18px 38px rgba(15,23,42,.10);cursor:pointer;transition:.22s;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-5px);box-shadow:0 28px 52px rgba(15,23,42,.17)}
-.tile{height:168px;display:grid;place-items:center;font-size:72px;background:linear-gradient(135deg,rgba(220,252,231,.9),rgba(254,243,199,.9));overflow:hidden}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile{height:auto;aspect-ratio:1/1;display:grid;place-items:center;font-size:72px;background:linear-gradient(135deg,rgba(220,252,231,.9),rgba(254,243,199,.9));overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:contain;display:block;padding:6px}
 .card .body{padding:15px;display:flex;flex-direction:column;gap:7px;flex:1}.card h3{margin:0;font-size:16px}
-.cprice{font-size:19px;font-weight:800;color:#14532d}.card .add{margin-top:auto;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:14px;padding:12px;font-weight:800}
+.cprice{font-size:19px;font-weight:800;color:#14532d}.card .add{margin-top:auto;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:14px;padding:5px 6px;font-weight:800}
 .drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.open{display:block}.shade{position:absolute;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(4px)}
 .panel{position:absolute;top:12px;right:12px;height:calc(100% - 24px);width:min(430px,94vw);background:rgba(255,255,255,.80);backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:26px;box-shadow:-16px 24px 60px rgba(15,23,42,.28);display:flex;flex-direction:column;overflow:hidden}
 .panel header{position:static;max-width:none;margin:0;padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(148,163,184,.25)}
@@ -69,7 +69,7 @@ header.compact .cartbtn{padding:8px 15px}
 @media(max-width:860px){.single{grid-template-columns:1fr;padding:20px}.mainimg{height:340px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.tile{height:auto;aspect-ratio:1/1}.tile img{object-fit:contain}.card .body{padding:11px 11px 13px;gap:5px}.card .catname{display:none}
 .card h3{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
-.cprice{font-size:17px}.card .add{width:100%;padding:12px 6px;font-size:15px}
+.cprice{font-size:17px}.card .add{width:100%;padding:5px 6px;font-size:15px}
 .card .view{background:none;border:0;color:#15803d;font-weight:800;font-size:13.5px;padding:7px 4px 2px;text-align:center;text-decoration:underline;text-underline-offset:3px}}
 </style>
 </head>
@@ -141,7 +141,7 @@ function render(){
   const related=PRODUCTS.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);
   $("related").innerHTML=related.map(r=>`
    <article class="card" onclick="location.href='/product.html?id=${r.id}'">
-    <div class="tile">${imgHtml(r)}</div><div class="body"><div class="catname">${r.category}</div><h3>${r.name}</h3>
+    <div class="tile">${imgHtml(r)}</div><div class="body"><h3>${r.name}</h3>
     <div><span class="cprice">${money(r.price)}</span>${r.old_price?`<span class="old" style="font-size:14px">${money(r.old_price)}</span>`:""}</div>
     <button class="add" onclick="event.stopPropagation();addCart(${r.id},1)">অর্ডার করুন</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${r.id}'">Full Details</button></div>
    </article>`).join("");

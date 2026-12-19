@@ -43,19 +43,19 @@ h2{font-size:25px;margin:38px 0 16px;display:flex;justify-content:space-between;
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .cat{background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.8);border-radius:22px;overflow:hidden;box-shadow:0 16px 34px rgba(15,23,42,.10);padding:0;text-align:left;transition:.22s}
 .cat:hover{transform:translateY(-4px);box-shadow:0 24px 44px rgba(15,23,42,.16)}
-.cat img{width:100%;height:132px;object-fit:cover;display:block}.cat div{padding:14px 16px;font-weight:800}
+.cat img{width:100%;height:158px;object-fit:contain;display:block;padding:10px;background:linear-gradient(135deg,rgba(220,252,231,.75),rgba(254,243,199,.75))}.cat div{padding:14px 16px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:rgba(255,255,255,.60);backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:24px;overflow:hidden;box-shadow:0 18px 38px rgba(15,23,42,.10);display:flex;flex-direction:column;transition:.22s}
 .card:hover{transform:translateY(-5px);box-shadow:0 28px 52px rgba(15,23,42,.17)}
-.tile{height:176px;display:grid;place-items:center;font-size:78px;background:linear-gradient(135deg,rgba(220,252,231,.9),rgba(254,243,199,.9));overflow:hidden}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile{height:auto;aspect-ratio:1/1;display:grid;place-items:center;font-size:78px;background:linear-gradient(135deg,rgba(220,252,231,.9),rgba(254,243,199,.9));overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:contain;display:block;padding:6px}
 .gallery{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.gallery img{width:64px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;border:2px solid transparent}.gallery img:hover{border-color:#16a34a}
 .card .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{margin:0;font-size:16px;line-height:1.4;font-weight:750}.catname{font-size:11px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 .price{font-size:20px;font-weight:800;color:#14532d}.old{font-size:14px;color:#94a3b8;text-decoration:line-through;font-weight:600;margin-left:6px}
 .off{background:rgba(254,226,226,.9);color:#b91c1c;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px}
 .card .row{display:flex;gap:8px;margin-top:auto}
-.add{flex:1;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:14px;padding:12px;font-weight:800;box-shadow:0 10px 22px rgba(22,163,74,.32)}
+.add{flex:1;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:14px;padding:5px 6px;font-weight:800;box-shadow:0 10px 22px rgba(22,163,74,.32)}
 .add:hover{filter:brightness(1.05)}
 .view{background:rgba(255,255,255,.75);border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 14px;font-weight:750}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
@@ -91,13 +91,13 @@ header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8p
 body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .features,body.catmode #brandTitle,body.catmode .brands{display:none}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){header{top:6px}.hwrap{flex-wrap:wrap}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.features{grid-template-columns:1fr}.hero{padding:34px 24px}.hero .big{display:none}footer .fwrap{grid-template-columns:1fr}
-.tile{height:auto;aspect-ratio:1/1;font-size:58px}.tile img{object-fit:contain}
+.tile{height:auto;aspect-ratio:1/1;font-size:58px}.tile img{object-fit:contain}.cat img{height:118px;padding:8px}
 .card .body{padding:11px 11px 13px;gap:5px}
 .card .catname{display:none}
 .card h3{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
 .card .price{font-size:17px}.card .old{font-size:12px;margin-left:4px}.card .off{display:none}
 .card .row{flex-direction:column;gap:2px}
-.card .add{width:100%;padding:12px 6px;font-size:15px;border-radius:13px}
+.card .add{width:100%;padding:5px 6px;font-size:15px;border-radius:13px}
 .card .view{background:none;border:0;box-shadow:none;color:#15803d;font-weight:800;font-size:13.5px;padding:7px 4px 2px;text-align:center;text-decoration:underline;text-underline-offset:3px}
 }
 </style>
@@ -205,7 +205,7 @@ function renderGrid(){
   $("gridTitle").textContent=query?`“${query}” — ${list.length}টি পণ্য`:(activeCat==="All"?"All Products":`${activeCat} — ${list.length}টি পণ্য`);
   $("grid").innerHTML=list.length?list.map(p=>`
    <article class="card" style="cursor:pointer" onclick="location.href='/product.html?id=${p.id}'"><div class="tile">${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" alt="${p.name}" loading="lazy">`:p.em}</div><div class="body">
-    <div class="catname">${p.cat}</div><h3>${p.name}</h3>
+    <h3>${p.name}</h3>
     <div><span class="price">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span><span class="off">-${Math.round((1-p.price/p.old)*100)}%</span>`:""}</div>
     <div class="row"><button class="add" onclick="event.stopPropagation();addCart(${p.id})">অর্ডার করুন</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${p.id}'">Full Details</button></div>
    </div></article>`).join(""):`<div class="empty">কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
