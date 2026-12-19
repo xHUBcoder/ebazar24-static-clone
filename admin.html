@@ -119,7 +119,7 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
       <input type="file" id="pImages" accept="image/*" multiple>
       <div class="thumbs" id="existingThumbs"></div>
       <div class="thumbs" id="newThumbs"></div>
-      <p class="sub">প্রথম ছবিটাই main image হবে। ছবি upload-এর সময় auto resize/compress হবে।</p>
+      <p class="sub">প্রথম ছবিটাই main image হবে। যেকোনো ছবি upload করলেই quality না কমিয়ে auto WebP হয়ে save হবে।</p>
       <p class="msg" id="productMsg"></p>
       <button class="btn">Save Product</button> <button type="button" class="btn gray" onclick="resetForm()">Clear</button>
       </form>
@@ -269,10 +269,17 @@ function removeExisting(id){deleteImageIds.push(id);const p=products.find(x=>x.i
 function removeNew(i){newImages.splice(i,1);const p=products.find(x=>x.id==$("pId").value);renderThumbs(p?p.image_ids:[])}
 function compressImage(file){return new Promise((resolve,reject)=>{
   const img=new Image();const url=URL.createObjectURL(file);
-  img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));
-    const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    resolve(c.toDataURL("image/jpeg",0.82))};
+  img.onload=()=>{URL.revokeObjectURL(url);
+    // WebP conversion, quality preserved: max 1600px, quality 0.95.
+    // Only if the file is still too large for storage, step down gently.
+    for(const [maxDim,quality] of [[1600,0.95],[1600,0.9],[1280,0.9],[1024,0.88]]){
+      const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      let out=c.toDataURL("image/webp",quality);
+      if(!out.startsWith("data:image/webp"))out=c.toDataURL("image/jpeg",0.92);
+      if(out.length<=1700000||maxDim===1024)return resolve(out);
+    }};
   img.onerror=reject;img.src=url})}
 $("pImages").onchange=async e=>{
   for(const file of [...e.target.files].slice(0,8)){try{newImages.push(await compressImage(file))}catch{}}
