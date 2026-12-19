@@ -1,20 +1,24 @@
-import { json, isAdmin, unauthorized } from "../../_lib.js";
+import { json, isAdmin, unauthorized, ensureCatalog } from "../../_lib.js";
 
 export async function onRequestGet({ request, env }) {
   if (!isAdmin(request, env)) return unauthorized();
+  await ensureCatalog(env);
   const { results } = await env.DB.prepare(
-    `SELECT p.id,p.name,p.category,p.price,p.old_price,p.emoji,p.active,
+    `SELECT p.id,p.name,p.category,p.price,p.old_price,p.emoji,p.active,p.sizes,p.colors,
       (SELECT GROUP_CONCAT(id) FROM (SELECT id FROM product_images WHERE product_id = p.id ORDER BY sort, id)) AS image_ids
      FROM products p ORDER BY p.id`
   ).all();
   for (const p of results) {
     p.image_ids = p.image_ids ? p.image_ids.split(",").map(Number) : [];
+    try { p.sizes = JSON.parse(p.sizes || "[]"); } catch { p.sizes = []; }
+    try { p.colors = JSON.parse(p.colors || "[]"); } catch { p.colors = []; }
   }
   return json({ products: results });
 }
 
 export async function onRequestPost({ request, env }) {
   if (!isAdmin(request, env)) return unauthorized();
+  await ensureCatalog(env);
   const b = await request.json().catch(() => ({}));
   const name = String(b.name || "").trim();
   const category = String(b.category || "").trim();
@@ -22,16 +26,18 @@ export async function onRequestPost({ request, env }) {
   if (!name || !category || !(price > 0)) return json({ error: "Name, category and price required" }, 400);
   const oldPrice = parseInt(b.old_price, 10) || 0;
   const emoji = String(b.emoji || "🛍️").slice(0, 8);
+  const cleanList = v => JSON.stringify((Array.isArray(v) ? v : []).map(x => String(x).slice(0, 40)).slice(0, 30));
+  const sizes = cleanList(b.sizes), colors = cleanList(b.colors);
   let productId;
   if (b.id) {
     productId = parseInt(b.id, 10);
     await env.DB.prepare(
-      "UPDATE products SET name=?,category=?,price=?,old_price=?,emoji=?,active=? WHERE id=?"
-    ).bind(name, category, price, oldPrice, emoji, b.active === 0 ? 0 : 1, productId).run();
+      "UPDATE products SET name=?,category=?,price=?,old_price=?,emoji=?,active=?,sizes=?,colors=? WHERE id=?"
+    ).bind(name, category, price, oldPrice, emoji, b.active === 0 ? 0 : 1, sizes, colors, productId).run();
   } else {
     const r = await env.DB.prepare(
-      "INSERT INTO products(name,category,price,old_price,emoji,active) VALUES(?,?,?,?,?,1)"
-    ).bind(name, category, price, oldPrice, emoji).run();
+      "INSERT INTO products(name,category,price,old_price,emoji,active,sizes,colors) VALUES(?,?,?,?,?,?,?,?)"
+    ).bind(name, category, price, oldPrice, emoji, b.active === 0 ? 0 : 1, sizes, colors).run();
     productId = r.meta.last_row_id;
   }
   if (Array.isArray(b.delete_image_ids)) {
