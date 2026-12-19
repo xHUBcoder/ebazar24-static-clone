@@ -190,12 +190,13 @@ let PRODUCTS=[
  {id:15,name:"Herbal Hair Oil 200ml",cat:"Beauty & Personal Care",price:690,old:0,em:"🌿"},
  {id:16,name:"Matte Lipstick Set of 4",cat:"Beauty & Personal Care",price:1190,old:0,em:"💄"}];
 let activeCat="All",query="",cart=JSON.parse(localStorage.getItem("mdstore_cart")||"{}");
+let SETTINGS={store_name:"MD Store",phone:"01318630088",whatsapp:"8801318630088",messenger:"webitfirm",delivery_dhaka:60,delivery_outside:120,free_delivery_min:2000};
 const money=n=>"৳"+n.toLocaleString("en-IN");
 const $=id=>document.getElementById(id);
 function renderNav(){
   const names=["All",...CATS.map(c=>c.name)];
   $("nav").innerHTML=names.map(n=>`<button class="${n===activeCat?'active':''}" onclick="setCat('${n}')">${n==="All"?"সব পণ্য":n}</button>`).join("");
-  $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name}')"><img src="${c.img}" alt="${c.name}" loading="lazy"><div>${c.name}</div></button>`).join("");
+  $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name.replace(/'/g,"\\'")}')">${c.img?`<img src="${c.img}" alt="${c.name}" loading="lazy">`:`<div style="height:158px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,rgba(220,252,231,.75),rgba(254,243,199,.75))">🗂️</div>`}<div>${c.name}</div></button>`).join("");
 }
 function setCat(n){activeCat=n;query="";const s=document.querySelector(".search input");if(s)s.value="";renderNav();renderGrid();window.scrollTo({top:0,behavior:"smooth"})}
 function fitTitles(){if(window.innerWidth>640)return;document.querySelectorAll(".card h3").forEach(el=>{let size=12;el.style.fontSize=size+"px";while(el.scrollWidth>el.clientWidth&&size>8.5){size-=0.5;el.style.fontSize=size+"px"}})}
@@ -214,15 +215,15 @@ function renderGrid(){
 function saveCart(){localStorage.setItem("mdstore_cart",JSON.stringify(cart));renderCart()}
 function addCart(id){cart[id]=(cart[id]||0)+1;saveCart();toast("কার্টে যোগ হয়েছে ✅")}
 function setQty(id,q){if(q<=0)delete cart[id];else cart[id]=q;saveCart()}
-function cartList(){return Object.entries(cart).map(([id,q])=>({p:PRODUCTS.find(x=>x.id==id),q})).filter(x=>x.p)}
-function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const area=$("area").value;let del=sub===0?0:(area==="dhaka"?(sub>=2000?0:60):120);return{sub,del,grand:sub+del}}
+function cartList(){return Object.entries(cart).map(([key,q])=>{const [id,size,color]=key.split("|");return{key,p:PRODUCTS.find(x=>x.id==id),q,size:size||"",color:color||""}}).filter(x=>x.p)}
+function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const area=$("area").value;let del=sub===0?0:(area==="dhaka"?(sub>=SETTINGS.free_delivery_min?0:SETTINGS.delivery_dhaka):SETTINGS.delivery_outside);return{sub,del,grand:sub+del}}
 function renderCart(){
   const list=cartList();const cc=list.reduce((s,x)=>s+x.q,0);const badge=$("cartCount");badge.textContent=cc;badge.style.display=cc?"grid":"none";const fc=$("floatCount");if(fc)fc.textContent=cc;const fb=$("floatCart");if(fb)fb.classList.toggle("show",cc>0);
-  $("cartItems").innerHTML=list.length?list.map(({p,q})=>`
-   <div class="item"><div class="em">${p.em}</div><div style="flex:1"><h4>${p.name}</h4>
+  $("cartItems").innerHTML=list.length?list.map(({key,p,q,size,color})=>`
+   <div class="item"><div class="em">${p.em}</div><div style="flex:1"><h4>${p.name}${size||color?` <small>(${[size,color].filter(Boolean).join(", ")})</small>`:""}</h4>
    <div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
-   <div class="qty"><button onclick="setQty(${p.id},${q-1})">−</button><b>${q}</b><button onclick="setQty(${p.id},${q+1})">+</button>
-   <button style="width:auto;padding:0 10px" onclick="setQty(${p.id},0)">বাদ দিন</button></div></div></div>`).join("")
+   <div class="qty"><button onclick="setQty('${key}',${q-1})">−</button><b>${q}</b><button onclick="setQty('${key}',${q+1})">+</button>
+   <button style="width:auto;padding:0 10px" onclick="setQty('${key}',0)">বাদ দিন</button></div></div></div>`).join("")
    :`<p style="text-align:center;color:#6b7280;padding:30px 0">কার্ট খালি। পছন্দের পণ্যে “অর্ডার করুন” চাপুন।</p>`;
   const t=totals();$("subTotal").textContent=money(t.sub);$("delCharge").textContent=t.sub&&t.del===0?"ফ্রি 🎉":money(t.del);$("grandTotal").textContent=money(t.grand);
 }
@@ -252,7 +253,7 @@ function checkout(){
   $("modal").classList.add("open");
   $("orderForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে…";
     try{
-      const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q}))})});
+      const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q,size:x.size,color:x.color}))})});
       const data=await res.json();if(!res.ok)throw new Error(data.error||"Order failed");
       cart={};saveCart();
       $("modalBox").innerHTML=`<div class="success"><div class="tick">✅</div><h3>ধন্যবাদ, ${f.get("name")}!</h3>
@@ -270,6 +271,18 @@ window.addEventListener("scroll",()=>{const y=window.scrollY;
   if(y>170&&y>lastY+4)headerEl.classList.add("hide");
   else if(y<lastY-4||y<=170)headerEl.classList.remove("hide");
   lastY=y},{passive:true});
+fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  if(d.categories&&d.categories.length){const imgs={};CATS.forEach(c=>imgs[c.name]=c.img);
+    CATS.splice(0,CATS.length,...d.categories.map(c=>({name:c.name,img:imgs[c.name]||""})));renderNav()}
+  if(d.settings){SETTINGS={...SETTINGS,...d.settings,
+    delivery_dhaka:parseInt(d.settings.delivery_dhaka,10)||60,
+    delivery_outside:parseInt(d.settings.delivery_outside,10)||120,
+    free_delivery_min:parseInt(d.settings.free_delivery_min,10)||2000};
+    document.title=SETTINGS.store_name+" — Fast Online Shopping in Bangladesh";
+    document.querySelectorAll(".logo").forEach(el=>{const parts=SETTINGS.store_name.trim().split(/\s+/);
+      const last=parts.length>1?parts.pop():"";el.innerHTML=(parts.join(" ")+(parts.length?" ":""))+"<span>"+last+"</span><small>অনলাইন শপিং</small>"});
+    renderCart()}
+}).catch(()=>{});
 fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d.products&&d.products.length){PRODUCTS=d.products.map(p=>({id:p.id,name:p.name,cat:p.category,price:p.price,old:p.old_price||0,em:p.emoji||"🛍️",image_ids:p.image_ids||[]}));renderGrid()}}).catch(()=>{});
 </script>
 </body>

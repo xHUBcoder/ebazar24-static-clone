@@ -56,6 +56,8 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
 @media(max-width:760px){.layout{grid-template-columns:76px minmax(0,1fr);gap:12px}.sidebar{top:10px;padding:16px 8px;border-radius:22px}
 .side-logo{font-size:17px;text-align:center;padding:0}.side-sub{display:none}.menu button,.menu a{flex-direction:column;gap:3px;padding:10px 2px;font-size:10.5px;text-align:center;border-radius:14px}
 .menu .ic{width:auto;font-size:20px}.menu .count{margin:0}.top{padding:16px}.top h1{font-size:22px}}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:6px;margin:0;background:rgba(255,255,255,.75);border:1px solid rgba(148,163,184,.4);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:700}
+.checks input{width:auto}.swatch{display:inline-block;width:16px;height:16px;border-radius:999px;border:1px solid rgba(15,23,42,.25);vertical-align:-3px;margin-right:6px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
 </style>
 </head>
@@ -78,6 +80,11 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
         <button data-page="add" onclick="showPage('add')"><span class="ic">➕</span>Add Product</button>
         <button data-page="orders" onclick="showPage('orders')"><span class="ic">🧾</span>Orders<span class="count" id="menuPendingCount">0</span></button>
         <div class="sep"></div>
+        <button data-page="categories" onclick="showPage('categories')"><span class="ic">🗂️</span>Category</button>
+        <button data-page="sizes" onclick="showPage('sizes')"><span class="ic">📏</span>Size</button>
+        <button data-page="colors" onclick="showPage('colors')"><span class="ic">🎨</span>Color</button>
+        <button data-page="settings" onclick="showPage('settings')"><span class="ic">⚙️</span>Settings</button>
+        <div class="sep"></div>
         <a href="/"><span class="ic">🛍️</span>Store দেখুন</a>
         <button onclick="logout()"><span class="ic">🚪</span>Logout</button>
       </nav>
@@ -98,11 +105,15 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
       <form id="productForm"><input type="hidden" id="pId">
       <div class="grid2">
         <div><label>Product name</label><input id="pName" required></div>
-        <div><label>Category</label><select id="pCat"><option>Fashion</option><option>Electronics</option><option>Home &amp; Living</option><option>Beauty &amp; Personal Care</option></select></div>
+        <div><label>Category</label><select id="pCat"></select></div>
         <div><label>Price (৳)</label><input id="pPrice" type="number" min="1" required></div>
         <div><label>Old price (৳, optional)</label><input id="pOld" type="number" min="0" value="0"></div>
         <div><label>Emoji</label><input id="pEmoji" value="🛍️" maxlength="8"></div>
         <div><label>Status</label><select id="pActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Size (product-এ যেগুলো আছে tick করুন)</label><div id="pSizes" class="checks"></div></div>
+        <div><label>Color (product-এ যেগুলো আছে tick করুন)</label><div id="pColors" class="checks"></div></div>
       </div>
       <label>Product images — gallery থেকে upload করুন (একসঙ্গে অনেকগুলো)</label>
       <input type="file" id="pImages" accept="image/*" multiple>
@@ -123,25 +134,70 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
       <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
       <tbody id="orderRows"></tbody></table></div>
     </section></section>
+
+    <section class="page" id="page-categories"><section class="card" style="margin-top:0"><h2>🗂️ Category</h2>
+      <form id="categoryForm"><input type="hidden" id="categoryId"><div class="grid2">
+        <div><label>Category name</label><input id="categoryName" required></div>
+        <div><label>Serial / Sort</label><input id="categorySort" type="number" value="0"></div>
+        <div><label>Status</label><select id="categoryActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div><p class="msg" id="categoryMsg"></p>
+      <button class="btn">Save Category</button> <button type="button" class="btn gray" onclick="resetCatalogForm('category')">Clear</button></form>
+      <div style="overflow:auto;margin-top:16px"><table><thead><tr><th>Name</th><th>Serial</th><th>Status</th><th>Action</th></tr></thead><tbody id="categoryRows"></tbody></table></div>
+    </section></section>
+
+    <section class="page" id="page-sizes"><section class="card" style="margin-top:0"><h2>📏 Size</h2>
+      <form id="sizeForm"><input type="hidden" id="sizeId"><div class="grid2">
+        <div><label>Size name (যেমন M, L, 42)</label><input id="sizeName" required></div>
+        <div><label>Serial / Sort</label><input id="sizeSort" type="number" value="0"></div>
+        <div><label>Status</label><select id="sizeActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div><p class="msg" id="sizeMsg"></p>
+      <button class="btn">Save Size</button> <button type="button" class="btn gray" onclick="resetCatalogForm('size')">Clear</button></form>
+      <div style="overflow:auto;margin-top:16px"><table><thead><tr><th>Name</th><th>Serial</th><th>Status</th><th>Action</th></tr></thead><tbody id="sizeRows"></tbody></table></div>
+    </section></section>
+
+    <section class="page" id="page-colors"><section class="card" style="margin-top:0"><h2>🎨 Color</h2>
+      <form id="colorForm"><input type="hidden" id="colorId"><div class="grid2">
+        <div><label>Color name</label><input id="colorName" required></div>
+        <div><label>Color code</label><input id="colorHex" type="color" value="#16a34a" style="height:48px;padding:6px"></div>
+        <div><label>Serial / Sort</label><input id="colorSort" type="number" value="0"></div>
+        <div><label>Status</label><select id="colorActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div><p class="msg" id="colorMsg"></p>
+      <button class="btn">Save Color</button> <button type="button" class="btn gray" onclick="resetCatalogForm('color')">Clear</button></form>
+      <div style="overflow:auto;margin-top:16px"><table><thead><tr><th>Name</th><th>Serial</th><th>Status</th><th>Action</th></tr></thead><tbody id="colorRows"></tbody></table></div>
+    </section></section>
+
+    <section class="page" id="page-settings"><section class="card" style="margin-top:0"><h2>⚙️ Settings</h2>
+      <form id="settingsForm"><div class="grid2">
+        <div><label>Store name</label><input id="set_store_name"></div>
+        <div><label>Phone / Call number</label><input id="set_phone"></div>
+        <div><label>WhatsApp number (880 দিয়ে)</label><input id="set_whatsapp"></div>
+        <div><label>Messenger username</label><input id="set_messenger"></div>
+        <div><label>ঢাকার ভিতরে delivery charge (৳)</label><input id="set_delivery_dhaka" type="number" min="0"></div>
+        <div><label>ঢাকার বাইরে delivery charge (৳)</label><input id="set_delivery_outside" type="number" min="0"></div>
+        <div><label>ঢাকায় free delivery minimum order (৳)</label><input id="set_free_delivery_min" type="number" min="0"></div>
+      </div><p class="msg" id="settingsMsg"></p>
+      <button class="btn">Save Settings</button></form>
+      <p class="sub">Settings save করলে store-এর নাম, phone, WhatsApp, Messenger আর delivery charge সঙ্গে সঙ্গে বদলে যাবে।</p>
+    </section></section>
     </div>
    </div>
   </div>
 </div>
 <script>
-let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[],newImages=[],deleteImageIds=[];
+let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[],newImages=[],deleteImageIds=[],catalog={categories:[],sizes:[],colors:[],settings:{}};
 const $=id=>document.getElementById(id),money=n=>"৳"+Number(n).toLocaleString("en-IN");
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-admin-password":pass,...(opts.headers||{})}});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
 $("loginForm").onsubmit=async e=>{e.preventDefault();pass=$("password").value;
   try{await api("/api/admin/login",{method:"POST"});sessionStorage.setItem("mdstore_admin",pass);show()}catch{$("loginMsg").textContent="ভুল password, আবার চেষ্টা করুন।"}};
-const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders"};
+const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders",categories:"Category",sizes:"Size",colors:"Color",settings:"Settings"};
 function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   document.querySelectorAll(".menu button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("pageTitle").textContent=PAGE_TITLES[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"})}
 function logout(){sessionStorage.removeItem("mdstore_admin");location.reload()}
 async function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");await load()}
 async function load(){
-  [products,orders]=await Promise.all([api("/api/admin/products").then(d=>d.products),api("/api/admin/orders").then(d=>d.orders)]);
+  [products,orders,catalog]=await Promise.all([api("/api/admin/products").then(d=>d.products),api("/api/admin/orders").then(d=>d.orders),api("/api/admin/catalog")]);renderCatalog();
   $("stProducts").textContent=products.length;$("stOrders").textContent=orders.length;
   $("stPending").textContent=orders.filter(o=>o.status==="pending").length;
   $("stSales").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0));
@@ -158,12 +214,53 @@ async function load(){
     <td><span class="badge ${o.status}">${o.status}</span><br><select style="margin-top:7px;padding:7px" onchange="setStatus(${o.id},this.value)">
       ${["pending","confirmed","delivered","cancelled"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="5">এখনো কোনো অর্ডার আসেনি</td></tr>`;
 }
+
+function renderCatalog(){
+  const rows=(items,type)=>items.map(x=>`<tr><td>${type==="color"?`<span class="swatch" style="background:${x.hex}"></span>`:""}<b>${x.name}</b></td><td>${x.sort}</td>
+    <td>${x.active?"✅ Active":"🚫 Hidden"}</td>
+    <td><button class="btn gray small" onclick="editCatalog('${type}',${x.id})">Edit</button>
+    <button class="btn red small" onclick="deleteCatalog('${type}',${x.id})">Delete</button></td></tr>`).join("")||`<tr><td colspan="4">কিছু নেই</td></tr>`;
+  $("categoryRows").innerHTML=rows(catalog.categories,"category");
+  $("sizeRows").innerHTML=rows(catalog.sizes,"size");
+  $("colorRows").innerHTML=rows(catalog.colors,"color");
+  const current=$("pCat").value;
+  $("pCat").innerHTML=catalog.categories.filter(c=>c.active).map(c=>`<option>${c.name}</option>`).join("");
+  if(current)$("pCat").value=current;
+  const checkedSizes=[...document.querySelectorAll("#pSizes input:checked")].map(i=>i.value);
+  const checkedColors=[...document.querySelectorAll("#pColors input:checked")].map(i=>i.value);
+  $("pSizes").innerHTML=catalog.sizes.filter(s=>s.active).map(s=>`<label><input type="checkbox" value="${s.name}" ${checkedSizes.includes(s.name)?"checked":""}>${s.name}</label>`).join("")||"আগে Size menu থেকে size যোগ করুন";
+  $("pColors").innerHTML=catalog.colors.filter(c=>c.active).map(c=>`<label><input type="checkbox" value="${c.name}" ${checkedColors.includes(c.name)?"checked":""}><span class="swatch" style="background:${c.hex}"></span>${c.name}</label>`).join("")||"আগে Color menu থেকে color যোগ করুন";
+  for(const key of ["store_name","phone","whatsapp","messenger","delivery_dhaka","delivery_outside","free_delivery_min"])
+    if($("set_"+key))$("set_"+key).value=catalog.settings[key]??"";
+}
+function resetCatalogForm(type){$(type+"Form").reset();$(type+"Id").value="";if(type==="color")$("colorHex").value="#16a34a"}
+function editCatalog(type,id){const list={category:catalog.categories,size:catalog.sizes,color:catalog.colors}[type];const x=list.find(i=>i.id===id);if(!x)return;
+  $(type+"Id").value=x.id;$(type+"Name").value=x.name;$(type+"Sort").value=x.sort;$(type+"Active").value=x.active;
+  if(type==="color")$("colorHex").value=x.hex;window.scrollTo({top:0,behavior:"smooth"})}
+async function deleteCatalog(type,id){if(!confirm("Delete করবেন?"))return;
+  catalog=await api("/api/admin/catalog",{method:"POST",body:JSON.stringify({type,action:"delete",id})});renderCatalog()}
+for(const type of ["category","size","color"]){
+  $(type+"Form").onsubmit=async e=>{e.preventDefault();
+    const body={type,id:$(type+"Id").value?Number($(type+"Id").value):undefined,name:$(type+"Name").value,
+      sort:Number($(type+"Sort").value||0),active:Number($(type+"Active").value)};
+    if(type==="color")body.hex=$("colorHex").value;
+    try{catalog=await api("/api/admin/catalog",{method:"POST",body:JSON.stringify(body)});
+      resetCatalogForm(type);renderCatalog();$(type+"Msg").style.color="#166534";$(type+"Msg").textContent="Save হয়েছে ✅"}
+    catch(err){$(type+"Msg").style.color="#b91c1c";$(type+"Msg").textContent=err.message}};
+}
+$("settingsForm").onsubmit=async e=>{e.preventDefault();const values={};
+  for(const key of ["store_name","phone","whatsapp","messenger","delivery_dhaka","delivery_outside","free_delivery_min"])values[key]=$("set_"+key).value;
+  try{catalog=await api("/api/admin/catalog",{method:"POST",body:JSON.stringify({type:"settings",values})});
+    renderCatalog();$("settingsMsg").style.color="#166534";$("settingsMsg").textContent="Settings save হয়েছে ✅"}
+  catch(err){$("settingsMsg").style.color="#b91c1c";$("settingsMsg").textContent=err.message}};
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
   $("pId").value=p.id;$("pName").value=p.name;$("pCat").value=p.category;$("pPrice").value=p.price;
   $("pOld").value=p.old_price||0;$("pEmoji").value=p.emoji||"🛍️";$("pActive").value=p.active;
   newImages=[];deleteImageIds=[];$("pImages").value="";renderThumbs(p.image_ids||[]);
+  document.querySelectorAll("#pSizes input").forEach(i=>i.checked=(p.sizes||[]).includes(i.value));
+  document.querySelectorAll("#pColors input").forEach(i=>i.checked=(p.colors||[]).includes(i.value));
   $("formTitle").textContent="✏️ Product Edit করুন";showPage("add")}
-function resetForm(){$("productForm").reset();$("pId").value="";$("pEmoji").value="🛍️";newImages=[];deleteImageIds=[];renderThumbs([]);$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
+function resetForm(){$("productForm").reset();document.querySelectorAll("#pSizes input,#pColors input").forEach(i=>i.checked=false);$("pId").value="";$("pEmoji").value="🛍️";newImages=[];deleteImageIds=[];renderThumbs([]);$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
 function renderThumbs(ids){
   $("existingThumbs").innerHTML=(ids||[]).filter(id=>!deleteImageIds.includes(id)).map((id,i)=>`<div class="thumb"><img src="/api/image?id=${id}">${i===0?"<span>Main</span>":""}<button type="button" onclick="removeExisting(${id})">✕</button></div>`).join("");
   $("newThumbs").innerHTML=newImages.map((src,i)=>`<div class="thumb"><img src="${src}"><span>New</span><button type="button" onclick="removeNew(${i})">✕</button></div>`).join("");
@@ -186,7 +283,10 @@ async function deleteProduct(id){if(!confirm("এই product delete করবে
 async function setStatus(id,status){await api("/api/admin/orders",{method:"POST",body:JSON.stringify({id,status})});load()}
 $("productForm").onsubmit=async e=>{e.preventDefault();
   const body={id:$("pId").value?Number($("pId").value):undefined,name:$("pName").value,category:$("pCat").value,
-    price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value),images:newImages,delete_image_ids:deleteImageIds};
+    price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value),
+    sizes:[...document.querySelectorAll("#pSizes input:checked")].map(i=>i.value),
+    colors:[...document.querySelectorAll("#pColors input:checked")].map(i=>i.value),
+    images:newImages,delete_image_ids:deleteImageIds};
   try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});resetForm();await load();showPage("products")}
   catch(err){$("productMsg").style.color="#b91c1c";$("productMsg").textContent=err.message}};
 if(pass){api("/api/admin/login",{method:"POST"}).then(show).catch(()=>{sessionStorage.removeItem("mdstore_admin")})}

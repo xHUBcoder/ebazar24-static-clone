@@ -66,6 +66,10 @@ header.compact .logo{font-size:21px}header.compact .logo small{display:none}
 header.compact .cartbtn{width:44px;height:44px}
 .floatcart{position:fixed;right:16px;bottom:18px;z-index:55;width:60px;height:60px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border-radius:999px;padding:0;box-shadow:0 18px 38px rgba(22,163,74,.45);opacity:0;transform:translateY(16px) scale(.92);pointer-events:none;transition:.28s}.floatcart svg{width:28px;height:28px;display:block}.floatcart b{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:2px solid #fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800}
 .floatcart.show{opacity:1;transform:none;pointer-events:auto}
+.optrow{margin:16px 0}.optrow p{font-weight:800;margin:0 0 9px}.opts{display:flex;flex-wrap:wrap;gap:9px}
+.opts button{border:1.5px solid rgba(148,163,184,.5);background:rgba(255,255,255,.82);border-radius:999px;padding:9px 17px;font-weight:800;color:#334155;transition:.16s}
+.opts button.active{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(22,163,74,.32)}
+.opts .sw{display:inline-block;width:15px;height:15px;border-radius:999px;border:1px solid rgba(15,23,42,.3);vertical-align:-2px;margin-right:7px}
 @media(max-width:860px){.single{grid-template-columns:1fr;padding:20px}.mainimg{min-height:260px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.tile{height:auto;aspect-ratio:1/1}.tile img{object-fit:contain}.card .body{padding:11px 11px 13px;gap:5px}.card .catname{display:none}
 .card h3{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
@@ -111,6 +115,8 @@ header.compact .cartbtn{width:44px;height:44px}
 
 <script>
 let PRODUCTS=[],product=null,qty=1,cart=JSON.parse(localStorage.getItem("mdstore_cart")||"{}");
+let SETTINGS={store_name:"MD Store",phone:"01318630088",whatsapp:"8801318630088",messenger:"webitfirm",delivery_dhaka:60,delivery_outside:120,free_delivery_min:2000};
+let COLORS=[],selSize="",selColor="";
 const money=n=>"৳"+Number(n).toLocaleString("en-IN"),$=id=>document.getElementById(id);
 const wantedId=parseInt(new URLSearchParams(location.search).get("id"),10);
 function imgHtml(p,cls=""){return p.image_ids&&p.image_ids.length?`<img class="${cls}" src="/api/image?id=${p.image_ids[0]}" alt="${p.name}">`:(p.emoji||"🛍️")}
@@ -125,17 +131,19 @@ function render(){
     <div><span class="price">${money(p.price)}</span>${p.old_price?`<span class="old">${money(p.old_price)}</span><span class="off">-${Math.round((1-p.price/p.old_price)*100)}%</span>`:""}</div>
     <span class="stock">✓ In stock</span>
     <p class="desc">${p.name} — quality product, available at MD Store with cash on delivery across Bangladesh.</p>
+    ${p.sizes&&p.sizes.length?`<div class="optrow"><p>Size বেছে নিন</p><div class="opts">${p.sizes.map(s=>`<button class="${s===selSize?"active":""}" onclick="pickSize('${s}')">${s}</button>`).join("")}</div></div>`:""}
+    ${p.colors&&p.colors.length?`<div class="optrow"><p>Color বেছে নিন</p><div class="opts">${p.colors.map(c=>{const found=COLORS.find(x=>x.name===c);return `<button class="${c===selColor?"active":""}" onclick="pickColor('${c}')">${found?`<span class="sw" style="background:${found.hex}"></span>`:""}${c}</button>`}).join("")}</div></div>`:""}
     <div class="qtyrow">Qty <div class="qty"><button onclick="setQty(qty-1)">−</button><b id="qtyVal">1</b><button onclick="setQty(qty+1)">+</button></div></div>
     <div class="actions">
       <button class="order" onclick="orderNow()">অর্ডার করুন</button>
       <button class="addcart" onclick="addCart(product.id,qty)">কার্টে যোগ করুন</button>
     </div>
     <div class="contact"><p>Order or ask via</p><div class="row">
-      <a class="messenger" href="https://m.me/webitfirm" target="_blank" rel="noopener">Messenger</a>
-      <a class="whatsapp" href="https://wa.me/8801318630088?text=${encodeURIComponent("আমি "+p.name+" অর্ডার করতে চাই")}" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="call" href="tel:+8801318630088">Call now</a>
+      <a class="messenger" href="https://m.me/${SETTINGS.messenger}" target="_blank" rel="noopener">Messenger</a>
+      <a class="whatsapp" href="https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent("আমি "+p.name+(selSize||selColor?" ("+[selSize,selColor].filter(Boolean).join(", ")+")":"")+" অর্ডার করতে চাই")}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="call" href="tel:+${SETTINGS.whatsapp}">Call now</a>
     </div></div>
-    <div class="meta"><b>Category:</b> ${p.category}<br><b>Delivery:</b> ঢাকার ভিতরে ৳60 (৳2,000+ অর্ডারে ফ্রি), ঢাকার বাইরে ৳120<br><b>Payment:</b> Cash on Delivery</div>
+    <div class="meta"><b>Category:</b> ${p.category}<br><b>Delivery:</b> ঢাকার ভিতরে ${money(SETTINGS.delivery_dhaka)} (${money(SETTINGS.free_delivery_min)}+ অর্ডারে ফ্রি), ঢাকার বাইরে ${money(SETTINGS.delivery_outside)}<br><b>Payment:</b> Cash on Delivery</div>
    </div>`;
   $("longDesc").textContent=`${p.name} is part of MD Store's ${p.category} collection. It is a well-made, everyday product at a fair price, with fast delivery inside Dhaka and across Bangladesh. পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন — Cash on Delivery সারা দেশে।`;
   const related=PRODUCTS.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);
@@ -150,17 +158,23 @@ function render(){
 function swapImg(el,id){document.querySelectorAll(".gallery img").forEach(x=>x.classList.remove("active"));el.classList.add("active");
   $("mainImg").innerHTML=`<img src="/api/image?id=${id}" alt="${product.name}">`}
 function setQty(q){qty=Math.max(1,Math.min(99,q));$("qtyVal").textContent=qty}
+function pickSize(s){selSize=s;render()}
+function pickColor(c){selColor=c;render()}
+function variantKey(id){return id+"|"+selSize+"|"+selColor}
+function variantOk(){if(product.sizes&&product.sizes.length&&!selSize){toast("আগে Size বেছে নিন");return false}
+  if(product.colors&&product.colors.length&&!selColor){toast("আগে Color বেছে নিন");return false}return true}
 function saveCart(){localStorage.setItem("mdstore_cart",JSON.stringify(cart));renderCart()}
-function addCart(id,q){cart[id]=(cart[id]||0)+q;saveCart();toast("কার্টে যোগ হয়েছে ✅")}
-function orderNow(){cart[product.id]=(cart[product.id]||0)+qty;saveCart();checkout()}
+function addCart(id,q){if(id===product.id){if(!variantOk())return;const k=variantKey(id);cart[k]=(cart[k]||0)+q}
+  else cart[id]=(cart[id]||0)+q;saveCart();toast("কার্টে যোগ হয়েছে ✅")}
+function orderNow(){if(!variantOk())return;const k=variantKey(product.id);cart[k]=(cart[k]||0)+qty;saveCart();checkout()}
 function setCartQty(id,q){if(q<=0)delete cart[id];else cart[id]=q;saveCart()}
-function cartList(){return Object.entries(cart).map(([id,q])=>({p:PRODUCTS.find(x=>x.id==id),q})).filter(x=>x.p)}
-function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const del=sub===0?0:($("area").value==="dhaka"?(sub>=2000?0:60):120);return{sub,del,grand:sub+del}}
+function cartList(){return Object.entries(cart).map(([key,q])=>{const [id,size,color]=key.split("|");return{key,p:PRODUCTS.find(x=>x.id==id),q,size:size||"",color:color||""}}).filter(x=>x.p)}
+function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const del=sub===0?0:($("area").value==="dhaka"?(sub>=SETTINGS.free_delivery_min?0:SETTINGS.delivery_dhaka):SETTINGS.delivery_outside);return{sub,del,grand:sub+del}}
 function renderCart(){const list=cartList();const cc=list.reduce((s,x)=>s+x.q,0);const badge=$("cartCount");badge.textContent=cc;badge.style.display=cc?"grid":"none";const fc=$("floatCount");if(fc)fc.textContent=cc;const fb=$("floatCart");if(fb)fb.classList.toggle("show",cc>0);
-  $("cartItems").innerHTML=list.length?list.map(({p,q})=>`<div class="item"><div class="em">${p.emoji||"🛍️"}</div>
-   <div style="flex:1"><h4>${p.name}</h4><div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:7px"><button onclick="setCartQty(${p.id},${q-1})">−</button><b>${q}</b><button onclick="setCartQty(${p.id},${q+1})">+</button>
-   <button onclick="setCartQty(${p.id},0)">বাদ দিন</button></div></div></div>`).join("")
+  $("cartItems").innerHTML=list.length?list.map(({key,p,q,size,color})=>`<div class="item"><div class="em">${p.emoji||"🛍️"}</div>
+   <div style="flex:1"><h4>${p.name}${size||color?` <small>(${[size,color].filter(Boolean).join(", ")})</small>`:""}</h4><div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:7px"><button onclick="setCartQty('${key}',${q-1})">−</button><b>${q}</b><button onclick="setCartQty('${key}',${q+1})">+</button>
+   <button onclick="setCartQty('${key}',0)">বাদ দিন</button></div></div></div>`).join("")
    :`<p style="text-align:center;color:#64748b;padding:30px 0">কার্ট খালি।</p>`;
   const t=totals();$("subTotal").textContent=money(t.sub);$("delCharge").textContent=t.sub&&t.del===0?"ফ্রি 🎉":money(t.del);$("grandTotal").textContent=money(t.grand)}
 function openCart(){$("drawer").classList.add("open")}function closeCart(){$("drawer").classList.remove("open")}
@@ -177,7 +191,7 @@ function checkout(){if(!cartList().length){toast("আগে কার্টে �
   $("modal").classList.add("open");
   $("orderForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে…";
    try{const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q}))})});
+     body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q,size:x.size,color:x.color}))})});
     const data=await res.json();if(!res.ok)throw new Error(data.error||"Order failed");
     cart={};saveCart();
     $("modalBox").innerHTML=`<div style="text-align:center;padding:12px 0"><div style="font-size:64px">✅</div><h3>ধন্যবাদ, ${f.get("name")}!</h3>
@@ -192,8 +206,14 @@ window.addEventListener("scroll",()=>{const y=window.scrollY;
   if(y>170&&y>lastY+4)headerEl.classList.add("hide");
   else if(y<lastY-4||y<=170)headerEl.classList.remove("hide");
   lastY=y},{passive:true});
+fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(d=>{COLORS=d.colors||[];
+  if(d.settings)SETTINGS={...SETTINGS,...d.settings,
+    delivery_dhaka:parseInt(d.settings.delivery_dhaka,10)||60,
+    delivery_outside:parseInt(d.settings.delivery_outside,10)||120,
+    free_delivery_min:parseInt(d.settings.free_delivery_min,10)||2000};
+  if(product)render()}).catch(()=>{});
 fetch("/api/products").then(r=>r.json()).then(d=>{PRODUCTS=d.products||[];
-  product=PRODUCTS.find(p=>p.id===wantedId)||PRODUCTS[0];
+  product=PRODUCTS.find(p=>p.id===wantedId)||PRODUCTS[0];if(product){selSize=(product.sizes||[])[0]||"";selColor=(product.colors||[])[0]||""}
   if(!product){$("single").innerHTML="<p>Product পাওয়া যায়নি। <a href='/' style='color:#166534;font-weight:800'>Store-এ ফিরুন</a></p>";return}
   render();renderCart();
 }).catch(()=>{$("single").innerHTML="<p>Product load করা যায়নি। আবার চেষ্টা করুন।</p>"});
