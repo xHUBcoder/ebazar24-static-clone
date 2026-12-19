@@ -19,6 +19,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 .badge{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:850;background:#fef3c7;color:#92400e}
 .badge.confirmed{background:#dbeafe;color:#1d4ed8}.badge.delivered{background:#dcfce7;color:#166534}.badge.cancelled{background:#fee2e2;color:#b91c1c}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}.hidden{display:none}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.thumb{position:relative;width:92px;height:92px;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb}.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:999px;background:#dc2626;color:#fff;width:24px;height:24px;font-weight:900;cursor:pointer}.thumb span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
 #loginBox{max-width:420px;margin:9vh auto}
 .msg{color:#b91c1c;font-weight:700;min-height:20px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
@@ -53,6 +54,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
         <div><label>Emoji</label><input id="pEmoji" value="🛍️" maxlength="8"></div>
         <div><label>Status</label><select id="pActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
       </div>
+      <label>Product images — gallery থেকে upload করুন (একসঙ্গে অনেকগুলো)</label>
+      <input type="file" id="pImages" accept="image/*" multiple>
+      <div class="thumbs" id="existingThumbs"></div>
+      <div class="thumbs" id="newThumbs"></div>
+      <p class="sub">প্রথম ছবিটাই main image হবে। ছবি upload-এর সময় auto resize/compress হবে।</p>
       <p class="msg" id="productMsg"></p>
       <button class="btn">Save Product</button> <button type="button" class="btn gray" onclick="resetForm()">Clear</button>
       </form>
@@ -70,7 +76,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
   </div>
 </div>
 <script>
-let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[];
+let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[],newImages=[],deleteImageIds=[];
 const $=id=>document.getElementById(id),money=n=>"৳"+Number(n).toLocaleString("en-IN");
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-admin-password":pass,...(opts.headers||{})}});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
@@ -83,7 +89,7 @@ async function load(){
   $("stProducts").textContent=products.length;$("stOrders").textContent=orders.length;
   $("stPending").textContent=orders.filter(o=>o.status==="pending").length;
   $("stSales").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0));
-  $("productRows").innerHTML=products.map(p=>`<tr><td>${p.emoji||"🛍️"} <b>${p.name}</b></td><td>${p.category}</td>
+  $("productRows").innerHTML=products.map(p=>`<tr><td>${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;vertical-align:middle">`:(p.emoji||"🛍️")} <b>${p.name}</b>${p.image_ids&&p.image_ids.length?`<br><small>${p.image_ids.length}টি ছবি</small>`:""}</td><td>${p.category}</td>
     <td>${money(p.price)}${p.old_price?` <s style="color:#9ca3af">${money(p.old_price)}</s>`:""}</td>
     <td>${p.active?"✅ Active":"🚫 Hidden"}</td>
     <td><button class="btn gray small" onclick="editProduct(${p.id})">Edit</button>
@@ -98,13 +104,32 @@ async function load(){
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
   $("pId").value=p.id;$("pName").value=p.name;$("pCat").value=p.category;$("pPrice").value=p.price;
   $("pOld").value=p.old_price||0;$("pEmoji").value=p.emoji||"🛍️";$("pActive").value=p.active;
+  newImages=[];deleteImageIds=[];$("pImages").value="";renderThumbs(p.image_ids||[]);
   $("formTitle").textContent="✏️ Product Edit করুন";window.scrollTo({top:0,behavior:"smooth"})}
-function resetForm(){$("productForm").reset();$("pId").value="";$("pEmoji").value="🛍️";$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
+function resetForm(){$("productForm").reset();$("pId").value="";$("pEmoji").value="🛍️";newImages=[];deleteImageIds=[];renderThumbs([]);$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
+function renderThumbs(ids){
+  $("existingThumbs").innerHTML=(ids||[]).filter(id=>!deleteImageIds.includes(id)).map((id,i)=>`<div class="thumb"><img src="/api/image?id=${id}">${i===0?"<span>Main</span>":""}<button type="button" onclick="removeExisting(${id})">✕</button></div>`).join("");
+  $("newThumbs").innerHTML=newImages.map((src,i)=>`<div class="thumb"><img src="${src}"><span>New</span><button type="button" onclick="removeNew(${i})">✕</button></div>`).join("");
+}
+function removeExisting(id){deleteImageIds.push(id);const p=products.find(x=>x.id==$("pId").value);renderThumbs(p?p.image_ids:[])}
+function removeNew(i){newImages.splice(i,1);const p=products.find(x=>x.id==$("pId").value);renderThumbs(p?p.image_ids:[])}
+function compressImage(file){return new Promise((resolve,reject)=>{
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    resolve(c.toDataURL("image/jpeg",0.82))};
+  img.onerror=reject;img.src=url})}
+$("pImages").onchange=async e=>{
+  for(const file of [...e.target.files].slice(0,8)){try{newImages.push(await compressImage(file))}catch{}}
+  const p=products.find(x=>x.id==$("pId").value);renderThumbs(p?p.image_ids:[]);
+  $("productMsg").style.color="#166534";$("productMsg").textContent=newImages.length?newImages.length+"টি ছবি ready — Save Product চাপুন":"";
+};
 async function deleteProduct(id){if(!confirm("এই product delete করবেন?"))return;await api("/api/admin/products?id="+id,{method:"DELETE"});load()}
 async function setStatus(id,status){await api("/api/admin/orders",{method:"POST",body:JSON.stringify({id,status})});load()}
 $("productForm").onsubmit=async e=>{e.preventDefault();
   const body={id:$("pId").value?Number($("pId").value):undefined,name:$("pName").value,category:$("pCat").value,
-    price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value)};
+    price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value),images:newImages,delete_image_ids:deleteImageIds};
   try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});resetForm();$("productMsg").style.color="#166534";$("productMsg").textContent="Save হয়েছে ✅";load()}
   catch(err){$("productMsg").style.color="#b91c1c";$("productMsg").textContent=err.message}};
 if(pass){api("/api/admin/login",{method:"POST"}).then(show).catch(()=>{sessionStorage.removeItem("mdstore_admin")})}
