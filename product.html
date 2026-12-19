@@ -62,6 +62,10 @@ section.block{margin-top:22px;padding:26px}section.block h2{margin:0 0 12px;font
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:rgba(15,23,42,.92);color:#fff;padding:14px 22px;border-radius:999px;font-weight:750;z-index:80;transition:.25s;opacity:0}.toast.show{transform:translateX(-50%);opacity:1}
 footer{background:rgba(15,23,42,.88);color:#cbd5e1;margin-top:44px}footer .fwrap{max-width:1200px;margin:auto;padding:32px 16px}
 @media(max-width:860px){.single{grid-template-columns:1fr;padding:20px}.mainimg{height:340px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.tile{height:auto;aspect-ratio:1/1}.tile img{object-fit:contain}.card .body{padding:11px 11px 13px;gap:5px}.card .catname{display:none}
+.card h3{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
+.cprice{font-size:17px}.card .add{width:100%;padding:12px 6px;font-size:15px}
+.card .view{background:none;border:0;color:#15803d;font-weight:800;font-size:13.5px;padding:7px 4px 2px;text-align:center;text-decoration:underline;text-underline-offset:3px}}
 </style>
 </head>
 <body>
@@ -133,8 +137,9 @@ function render(){
    <article class="card" onclick="location.href='/product.html?id=${r.id}'">
     <div class="tile">${imgHtml(r)}</div><div class="body"><div class="catname">${r.category}</div><h3>${r.name}</h3>
     <div><span class="cprice">${money(r.price)}</span>${r.old_price?`<span class="old" style="font-size:14px">${money(r.old_price)}</span>`:""}</div>
-    <button class="add" onclick="event.stopPropagation();addCart(${r.id},1)">অর্ডার করুন</button></div>
+    <button class="add" onclick="event.stopPropagation();addCart(${r.id},1)">অর্ডার করুন</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${r.id}'">Full Details</button></div>
    </article>`).join("");
+  if(window.innerWidth<=640){document.querySelectorAll(".card h3").forEach(el=>{let s=12;el.style.fontSize=s+"px";while(el.scrollWidth>el.clientWidth&&s>8.5){s-=0.5;el.style.fontSize=s+"px"}})}
 }
 function swapImg(el,id){document.querySelectorAll(".gallery img").forEach(x=>x.classList.remove("active"));el.classList.add("active");
   $("mainImg").innerHTML=`<img src="/api/image?id=${id}" alt="${product.name}">`}
