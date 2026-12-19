@@ -3,24 +3,41 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — MD Store Clone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f4f6;color:#111827}
-.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:28px}.sub{color:#6b7280;margin-top:4px}
-.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-top:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;color:#0f172a;min-height:100vh;
+background:
+ radial-gradient(900px 520px at 5% -5%,rgba(34,197,94,.40),transparent 60%),
+ radial-gradient(820px 500px at 98% 0%,rgba(245,158,11,.36),transparent 60%),
+ radial-gradient(760px 560px at 50% 110%,rgba(99,102,241,.30),transparent 60%),
+ linear-gradient(160deg,#ecfdf5,#fff7ed 50%,#eef2ff);background-attachment:fixed}
+.wrap{max-width:1120px;margin:auto;padding:26px 16px 54px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:26px;padding:20px 22px;box-shadow:0 22px 48px rgba(15,23,42,.13)}
+h1{margin:0;font-size:29px;letter-spacing:-.02em;font-weight:800}.sub{color:#64748b;margin-top:4px}
+.card{background:rgba(255,255,255,.58);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.88);border-radius:26px;padding:22px;box-shadow:0 22px 48px rgba(15,23,42,.11);margin-top:18px}
+.card h2{margin-top:0;letter-spacing:-.01em}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
-.stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}.stat b{font-size:28px;display:block}.stat span{color:#6b7280;font-weight:650}
-input,select{width:100%;border:1.5px solid #d1d5db;border-radius:12px;padding:11px;font:inherit}
-label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
-.btn{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:850;cursor:pointer}
-.btn.gray{background:#e5e7eb;color:#111827}.btn.red{background:#fee2e2;color:#b91c1c}.btn.small{padding:8px 13px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}th{color:#6b7280;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.badge{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:850;background:#fef3c7;color:#92400e}
-.badge.confirmed{background:#dbeafe;color:#1d4ed8}.badge.delivered{background:#dcfce7;color:#166534}.badge.cancelled{background:#fee2e2;color:#b91c1c}
+.stat{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.45);border:1px solid rgba(255,255,255,.88);border-radius:24px;padding:20px;box-shadow:0 20px 44px rgba(15,23,42,.11)}
+.stat b{font-size:30px;display:block;letter-spacing:-.02em}.stat span{color:#64748b;font-weight:650}
+.stat:nth-child(1) b{color:#16a34a}.stat:nth-child(2) b{color:#2563eb}.stat:nth-child(3) b{color:#d97706}.stat:nth-child(4) b{color:#7c3aed}
+input,select{width:100%;border:1.5px solid rgba(148,163,184,.45);border-radius:14px;padding:12px;font:inherit;background:rgba(255,255,255,.82)}
+input:focus,select:focus{outline:2px solid rgba(34,197,94,.45);border-color:#22c55e}
+label{font-weight:750;font-size:14px;display:block;margin:13px 0 6px}
+.btn{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:14px;padding:13px 21px;font-weight:800;cursor:pointer;box-shadow:0 12px 26px rgba(22,163,74,.32)}
+.btn.gray{background:rgba(255,255,255,.8);color:#0f172a;box-shadow:none;border:1px solid rgba(148,163,184,.4)}
+.btn.red{background:rgba(254,226,226,.9);color:#b91c1c;box-shadow:none}.btn.small{padding:8px 13px;border-radius:11px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid rgba(148,163,184,.22);vertical-align:top}
+th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.badge{border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;background:rgba(254,243,199,.92);color:#92400e}
+.badge.confirmed{background:rgba(219,234,254,.92);color:#1d4ed8}.badge.delivered{background:rgba(220,252,231,.92);color:#166534}.badge.cancelled{background:rgba(254,226,226,.92);color:#b91c1c}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}.hidden{display:none}
-.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.thumb{position:relative;width:92px;height:92px;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb}.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:999px;background:#dc2626;color:#fff;width:24px;height:24px;font-weight:900;cursor:pointer}.thumb span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
-#loginBox{max-width:420px;margin:9vh auto}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.thumb{position:relative;width:94px;height:94px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 26px rgba(15,23,42,.14)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}.thumb button{position:absolute;top:4px;right:4px;border:0;border-radius:999px;background:#dc2626;color:#fff;width:24px;height:24px;font-weight:900;cursor:pointer}
+.thumb span{position:absolute;left:4px;bottom:4px;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+#loginBox{max-width:430px;margin:9vh auto}
 .msg{color:#b91c1c;font-weight:700;min-height:20px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
 </style>
