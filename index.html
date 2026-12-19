@@ -88,6 +88,7 @@ nav{max-height:60px;transition:max-height .28s ease,opacity .28s ease}
 header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8px 15px}
 .floatcart{position:fixed;right:16px;bottom:18px;z-index:55;border:1px solid rgba(255,255,255,.85);background:rgba(22,163,74,.88);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 18px 38px rgba(22,163,74,.42);opacity:0;transform:translateY(16px);pointer-events:none;transition:.28s}
 .floatcart.show{opacity:1;transform:none;pointer-events:auto}
+body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .features,body.catmode #brandTitle,body.catmode .brands{display:none}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){header{top:6px}.hwrap{flex-wrap:wrap}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.features{grid-template-columns:1fr}.hero{padding:34px 24px}.hero .big{display:none}footer .fwrap{grid-template-columns:1fr}
 .tile{height:auto;aspect-ratio:1/1;font-size:58px}.tile img{object-fit:contain}
@@ -113,7 +114,7 @@ header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8p
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero" id="hero">
     <div>
       <h1>Fast Online Shopping<br>in Bangladesh</h1>
       <p>Fashion, Electronics, Home &amp; Living আর Beauty — সব পণ্য এক জায়গায়, Cash on Delivery-তে ঘরে বসে অর্ডার করুন।</p>
@@ -122,7 +123,7 @@ header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8p
     <div class="big">🛍️</div>
   </section>
 
-  <h2>Categories</h2>
+  <h2 id="catTitle">Categories</h2>
   <section class="cats" id="cats"></section>
 
   <h2 id="products"><span id="gridTitle">All Products</span></h2>
@@ -134,7 +135,7 @@ header.compact .search input{padding:8px 15px}header.compact .cartbtn{padding:8p
     <div class="feat"><div class="ic">↩️</div><h3>সহজ রিটার্ন পলিসি</h3><p>পণ্য পছন্দ না হলে বা কোনো সমস্যা হলে রিটার্ন দেওয়ার ব্যবস্থা আছে।</p></div>
   </section>
 
-  <h2>ব্র্যান্ড</h2>
+  <h2 id="brandTitle">ব্র্যান্ড</h2>
   <section class="brands"><span>Apex</span><span>Bata</span><span>Samsung</span><span>Xiaomi</span><span>Walton</span><span>Aarong</span><span>Yellow</span><span>Ecstasy</span></section>
 </main>
 
@@ -194,13 +195,14 @@ const $=id=>document.getElementById(id);
 function renderNav(){
   const names=["All",...CATS.map(c=>c.name)];
   $("nav").innerHTML=names.map(n=>`<button class="${n===activeCat?'active':''}" onclick="setCat('${n}')">${n==="All"?"সব পণ্য":n}</button>`).join("");
-  $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name}');document.getElementById('products').scrollIntoView({behavior:'smooth'})"><img src="${c.img}" alt="${c.name}" loading="lazy"><div>${c.name}</div></button>`).join("");
+  $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name}')"><img src="${c.img}" alt="${c.name}" loading="lazy"><div>${c.name}</div></button>`).join("");
 }
-function setCat(n){activeCat=n;renderNav();renderGrid()}
+function setCat(n){activeCat=n;query="";const s=document.querySelector(".search input");if(s)s.value="";renderNav();renderGrid();window.scrollTo({top:0,behavior:"smooth"})}
 function fitTitles(){if(window.innerWidth>640)return;document.querySelectorAll(".card h3").forEach(el=>{let size=12;el.style.fontSize=size+"px";while(el.scrollWidth>el.clientWidth&&size>8.5){size-=0.5;el.style.fontSize=size+"px"}})}
 function renderGrid(){
   let list=PRODUCTS.filter(p=>(activeCat==="All"||p.cat===activeCat)&&p.name.toLowerCase().includes(query.toLowerCase()));
-  $("gridTitle").textContent=query?`“${query}” — ${list.length}টি পণ্য`:(activeCat==="All"?"All Products":activeCat);
+  document.body.classList.toggle("catmode",activeCat!=="All"||!!query);
+  $("gridTitle").textContent=query?`“${query}” — ${list.length}টি পণ্য`:(activeCat==="All"?"All Products":`${activeCat} — ${list.length}টি পণ্য`);
   $("grid").innerHTML=list.length?list.map(p=>`
    <article class="card" style="cursor:pointer" onclick="location.href='/product.html?id=${p.id}'"><div class="tile">${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" alt="${p.name}" loading="lazy">`:p.em}</div><div class="body">
     <div class="catname">${p.cat}</div><h3>${p.name}</h3>
