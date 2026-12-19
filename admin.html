@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — MD Store Clone</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f4f6;color:#111827}
+.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:28px}.sub{color:#6b7280;margin-top:4px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}.stat b{font-size:28px;display:block}.stat span{color:#6b7280;font-weight:650}
+input,select{width:100%;border:1.5px solid #d1d5db;border-radius:12px;padding:11px;font:inherit}
+label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
+.btn{background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:850;cursor:pointer}
+.btn.gray{background:#e5e7eb;color:#111827}.btn.red{background:#fee2e2;color:#b91c1c}.btn.small{padding:8px 13px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}th{color:#6b7280;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.badge{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:850;background:#fef3c7;color:#92400e}
+.badge.confirmed{background:#dbeafe;color:#1d4ed8}.badge.delivered{background:#dcfce7;color:#166534}.badge.cancelled{background:#fee2e2;color:#b91c1c}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}.hidden{display:none}
+#loginBox{max-width:420px;margin:9vh auto}
+.msg{color:#b91c1c;font-weight:700;min-height:20px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginBox" class="card">
+    <h1>🔐 Admin Login</h1><p class="sub">MD Store Clone — Cloudflare Pages + D1</p>
+    <form id="loginForm"><label>Admin password</label><input type="password" id="password" required autocomplete="current-password">
+    <p class="msg" id="loginMsg"></p><button class="btn" style="width:100%">Login</button></form>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="top"><div><h1>MD Store Admin</h1><div class="sub">Products ও Orders — Cloudflare D1 database</div></div>
+    <div><a href="/" style="font-weight:800;color:#166534">← Store দেখুন</a> <button class="btn gray small" onclick="logout()">Logout</button></div></div>
+
+    <section class="stats">
+      <div class="stat"><b id="stProducts">0</b><span>Products</span></div>
+      <div class="stat"><b id="stOrders">0</b><span>Orders</span></div>
+      <div class="stat"><b id="stPending">0</b><span>Pending orders</span></div>
+      <div class="stat"><b id="stSales">৳0</b><span>Total sales</span></div>
+    </section>
+
+    <section class="card"><h2 id="formTitle">➕ নতুন Product যোগ করুন</h2>
+      <form id="productForm"><input type="hidden" id="pId">
+      <div class="grid2">
+        <div><label>Product name</label><input id="pName" required></div>
+        <div><label>Category</label><select id="pCat"><option>Fashion</option><option>Electronics</option><option>Home &amp; Living</option><option>Beauty &amp; Personal Care</option></select></div>
+        <div><label>Price (৳)</label><input id="pPrice" type="number" min="1" required></div>
+        <div><label>Old price (৳, optional)</label><input id="pOld" type="number" min="0" value="0"></div>
+        <div><label>Emoji</label><input id="pEmoji" value="🛍️" maxlength="8"></div>
+        <div><label>Status</label><select id="pActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div>
+      <p class="msg" id="productMsg"></p>
+      <button class="btn">Save Product</button> <button type="button" class="btn gray" onclick="resetForm()">Clear</button>
+      </form>
+    </section>
+
+    <section class="card"><h2>📦 Products</h2><div style="overflow:auto"><table>
+      <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="productRows"></tbody></table></div>
+    </section>
+
+    <section class="card"><h2>🧾 Orders</h2><div style="overflow:auto"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody id="orderRows"></tbody></table></div>
+    </section>
+  </div>
+</div>
+<script>
+let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[];
+const $=id=>document.getElementById(id),money=n=>"৳"+Number(n).toLocaleString("en-IN");
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-admin-password":pass,...(opts.headers||{})}});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
+$("loginForm").onsubmit=async e=>{e.preventDefault();pass=$("password").value;
+  try{await api("/api/admin/login",{method:"POST"});sessionStorage.setItem("mdstore_admin",pass);show()}catch{$("loginMsg").textContent="ভুল password, আবার চেষ্টা করুন।"}};
+function logout(){sessionStorage.removeItem("mdstore_admin");location.reload()}
+async function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");await load()}
+async function load(){
+  [products,orders]=await Promise.all([api("/api/admin/products").then(d=>d.products),api("/api/admin/orders").then(d=>d.orders)]);
+  $("stProducts").textContent=products.length;$("stOrders").textContent=orders.length;
+  $("stPending").textContent=orders.filter(o=>o.status==="pending").length;
+  $("stSales").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0));
+  $("productRows").innerHTML=products.map(p=>`<tr><td>${p.emoji||"🛍️"} <b>${p.name}</b></td><td>${p.category}</td>
+    <td>${money(p.price)}${p.old_price?` <s style="color:#9ca3af">${money(p.old_price)}</s>`:""}</td>
+    <td>${p.active?"✅ Active":"🚫 Hidden"}</td>
+    <td><button class="btn gray small" onclick="editProduct(${p.id})">Edit</button>
+    <button class="btn red small" onclick="deleteProduct(${p.id})">Delete</button></td></tr>`).join("")||`<tr><td colspan="5">কোনো product নেই</td></tr>`;
+  $("orderRows").innerHTML=orders.map(o=>`<tr><td><b>${o.order_no}</b><br><small>${new Date(o.created_at+"Z").toLocaleString()}</small></td>
+    <td><b>${o.customer_name}</b><br>${o.mobile}<br><small>${o.address} (${o.area==="dhaka"?"ঢাকা":"ঢাকার বাইরে"})</small></td>
+    <td>${o.items.map(i=>`${i.product_name} × ${i.qty}`).join("<br>")}</td>
+    <td><b>${money(o.total)}</b><br><small>Delivery ${o.delivery?money(o.delivery):"ফ্রি"}</small></td>
+    <td><span class="badge ${o.status}">${o.status}</span><br><select style="margin-top:7px;padding:7px" onchange="setStatus(${o.id},this.value)">
+      ${["pending","confirmed","delivered","cancelled"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="5">এখনো কোনো অর্ডার আসেনি</td></tr>`;
+}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
+  $("pId").value=p.id;$("pName").value=p.name;$("pCat").value=p.category;$("pPrice").value=p.price;
+  $("pOld").value=p.old_price||0;$("pEmoji").value=p.emoji||"🛍️";$("pActive").value=p.active;
+  $("formTitle").textContent="✏️ Product Edit করুন";window.scrollTo({top:0,behavior:"smooth"})}
+function resetForm(){$("productForm").reset();$("pId").value="";$("pEmoji").value="🛍️";$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
+async function deleteProduct(id){if(!confirm("এই product delete করবেন?"))return;await api("/api/admin/products?id="+id,{method:"DELETE"});load()}
+async function setStatus(id,status){await api("/api/admin/orders",{method:"POST",body:JSON.stringify({id,status})});load()}
+$("productForm").onsubmit=async e=>{e.preventDefault();
+  const body={id:$("pId").value?Number($("pId").value):undefined,name:$("pName").value,category:$("pCat").value,
+    price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value)};
+  try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});resetForm();$("productMsg").style.color="#166534";$("productMsg").textContent="Save হয়েছে ✅";load()}
+  catch(err){$("productMsg").style.color="#b91c1c";$("productMsg").textContent=err.message}};
+if(pass){api("/api/admin/login",{method:"POST"}).then(show).catch(()=>{sessionStorage.removeItem("mdstore_admin")})}
+</script>
+</body>
+</html>

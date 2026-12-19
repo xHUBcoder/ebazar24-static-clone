@@ -130,7 +130,7 @@ const CATS=[
  {name:"Electronics",img:"https://ebazar24.xyz/storage/categories/uLRQLqnohYY60vCbYHmrdWPZC9IyTjNLtPJlfjzz.webp"},
  {name:"Home & Living",img:"https://ebazar24.xyz/storage/categories/yS8DXnWsPEdYCw4OMOV2ETv1EYSovl5OGwibCALc.webp"},
  {name:"Beauty & Personal Care",img:"https://ebazar24.xyz/storage/categories/aZeuJo6D0n3gZ2q72VLmtyV59J2urcNUp2WpqYLN.webp"}];
-const PRODUCTS=[
+let PRODUCTS=[
  {id:1,name:"Women's Salwar Kameez",cat:"Fashion",price:1000,old:1500,em:"👗"},
  {id:2,name:"Women's Jamdani Saree",cat:"Fashion",price:4990,old:5990,em:"🥻"},
  {id:3,name:"Women's Leather Handbag",cat:"Fashion",price:2490,old:0,em:"👜"},
@@ -200,22 +200,25 @@ function checkout(){
     <label>Mobile number</label><input required name="mobile" inputmode="tel" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX">
     <label>পুরো ঠিকানা</label><textarea required name="address" rows="3" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
     <div class="note">মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি":money(t.del)}<br>
-    ⚠️ এটি static demo clone — অর্ডারটি শুধু এই browser-এ সংরক্ষিত হবে, আসল store-এ যাবে না।</div>
+    অর্ডারটি সরাসরি store-এর admin panel-এ যাবে।</div>
     <button class="checkout" type="submit">অর্ডার নিশ্চিত করুন</button>
    </form>`;
   $("modal").classList.add("open");
-  $("orderForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    const order={no:"MD"+Date.now().toString().slice(-8),name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),items:cartList().map(x=>({name:x.p.name,qty:x.q,price:x.p.price})),total:t.grand,at:new Date().toISOString()};
-    const orders=JSON.parse(localStorage.getItem("mdstore_orders")||"[]");orders.push(order);localStorage.setItem("mdstore_orders",JSON.stringify(orders));
-    cart={};saveCart();
-    $("modalBox").innerHTML=`<div class="success"><div class="tick">✅</div><h3>ধন্যবাদ, ${order.name}!</h3>
-     <p>আপনার demo অর্ডার নম্বর: <b>${order.no}</b><br>মোট: <b>${money(order.total)}</b> (Cash on Delivery)</p>
-     <button class="checkout" onclick="closeModal()">কেনাকাটা চালিয়ে যান</button></div>`};}
+  $("orderForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে…";
+    try{
+      const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q}))})});
+      const data=await res.json();if(!res.ok)throw new Error(data.error||"Order failed");
+      cart={};saveCart();
+      $("modalBox").innerHTML=`<div class="success"><div class="tick">✅</div><h3>ধন্যবাদ, ${f.get("name")}!</h3>
+       <p>আপনার অর্ডার নম্বর: <b>${data.order_no}</b><br>মোট: <b>${money(data.total)}</b> (Cash on Delivery)</p>
+       <button class="checkout" onclick="closeModal()">কেনাকাটা চালিয়ে যান</button></div>`;
+    }catch(err){btn.disabled=false;btn.textContent="অর্ডার নিশ্চিত করুন";toast("অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন")}}}
 let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
 $("openCart").onclick=openCart;$("toCheckout").onclick=checkout;$("area").onchange=renderCart;
 $("searchForm").onsubmit=e=>{e.preventDefault();query=$("searchInput").value.trim();renderGrid();document.getElementById("products").scrollIntoView({behavior:"smooth"})};
 $("searchInput").oninput=e=>{query=e.target.value.trim();renderGrid()};
 renderNav();renderGrid();renderCart();
+fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d.products&&d.products.length){PRODUCTS=d.products.map(p=>({id:p.id,name:p.name,cat:p.category,price:p.price,old:p.old_price||0,em:p.emoji||"🛍️"}));renderGrid()}}).catch(()=>{});
 </script>
 </body>
 </html>

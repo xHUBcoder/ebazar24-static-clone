@@ -1,0 +1,8 @@
+name = "ebazar24-static-clone"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ebazar24-clone-db"
+database_id = "deff8988-5ca6-49a2-a620-5322423ab324"
