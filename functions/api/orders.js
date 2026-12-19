@@ -1,4 +1,4 @@
-import { json } from "../_lib.js";
+import { json, catalogData } from "../_lib.js";
 
 export async function onRequestPost({ request, env }) {
   let body;
@@ -20,9 +20,14 @@ export async function onRequestPost({ request, env }) {
     ).bind(parseInt(item.id, 10)).first();
     if (!product) return json({ error: "Product not found" }, 400);
     subtotal += product.price * qty;
-    lines.push({ name: product.name, price: product.price, qty });
+    const variant = [item.size, item.color].filter(Boolean).map(x => String(x).slice(0, 40)).join(", ");
+    lines.push({ name: variant ? `${product.name} (${variant})` : product.name, price: product.price, qty });
   }
-  const delivery = area === "dhaka" ? (subtotal >= 2000 ? 0 : 60) : 120;
+  const { settings } = await catalogData(env);
+  const dDhaka = parseInt(settings.delivery_dhaka, 10) || 60;
+  const dOutside = parseInt(settings.delivery_outside, 10) || 120;
+  const freeMin = parseInt(settings.free_delivery_min, 10) || 2000;
+  const delivery = area === "dhaka" ? (subtotal >= freeMin ? 0 : dDhaka) : dOutside;
   const total = subtotal + delivery;
   const orderNo = "MD" + Date.now().toString().slice(-8);
   const inserted = await env.DB.prepare(
