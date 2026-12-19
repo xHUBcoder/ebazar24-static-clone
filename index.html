@@ -195,7 +195,7 @@ const money=n=>"৳"+n.toLocaleString("en-IN");
 const $=id=>document.getElementById(id);
 function renderNav(){
   const names=["All",...CATS.map(c=>c.name)];
-  $("nav").innerHTML=names.map(n=>`<button class="${n===activeCat?'active':''}" onclick="setCat('${n}')">${n==="All"?"সব পণ্য":n}</button>`).join("");
+  $("nav").innerHTML=names.map(n=>`<button class="${n===activeCat?'active':''}" onclick="setCat('${n}')">${n==="All"?"Home":n}</button>`).join("");
   $("cats").innerHTML=CATS.map(c=>`<button class="cat" onclick="setCat('${c.name.replace(/'/g,"\\'")}')">${c.img?`<img src="${c.img}" alt="${c.name}" loading="lazy">`:`<div style="height:158px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,rgba(220,252,231,.75),rgba(254,243,199,.75))">🗂️</div>`}<div>${c.name}</div></button>`).join("");
 }
 function setCat(n){activeCat=n;query="";const s=document.querySelector(".search input");if(s)s.value="";renderNav();renderGrid();window.scrollTo({top:0,behavior:"smooth"})}
