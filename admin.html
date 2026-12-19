@@ -14,7 +14,7 @@ background:
  radial-gradient(820px 500px at 98% 0%,rgba(245,158,11,.36),transparent 60%),
  radial-gradient(760px 560px at 50% 110%,rgba(99,102,241,.30),transparent 60%),
  linear-gradient(160deg,#ecfdf5,#fff7ed 50%,#eef2ff);background-attachment:fixed}
-.wrap{max-width:1120px;margin:auto;padding:26px 16px 54px}
+.wrap{max-width:1340px;margin:auto;padding:22px 16px 54px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:26px;padding:20px 22px;box-shadow:0 22px 48px rgba(15,23,42,.13)}
 h1{margin:0;font-size:29px;letter-spacing:-.02em;font-weight:800}.sub{color:#64748b;margin-top:4px}
 .card{background:rgba(255,255,255,.58);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.88);border-radius:26px;padding:22px;box-shadow:0 22px 48px rgba(15,23,42,.11);margin-top:18px}
@@ -39,6 +39,23 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
 .thumb span{position:absolute;left:4px;bottom:4px;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
 #loginBox{max-width:430px;margin:9vh auto}
 .msg{color:#b91c1c;font-weight:700;min-height:20px}
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{position:sticky;top:18px;background:rgba(255,255,255,.58);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.88);border-radius:28px;padding:22px 16px;box-shadow:0 24px 52px rgba(15,23,42,.13)}
+.side-logo{font-size:25px;font-weight:800;color:#14532d;padding:2px 10px 4px}.side-logo span{background:linear-gradient(90deg,#16a34a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.side-sub{color:#64748b;font-size:13px;padding:0 10px 16px;border-bottom:1px solid rgba(148,163,184,.25);margin-bottom:14px}
+.menu{display:flex;flex-direction:column;gap:6px}
+.menu button,.menu a{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#334155;font:inherit;font-weight:750;padding:13px 14px;border-radius:16px;cursor:pointer;text-decoration:none;transition:.18s}
+.menu button:hover,.menu a:hover{background:rgba(255,255,255,.72);color:#14532d}
+.menu button.active{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;box-shadow:0 12px 26px rgba(22,163,74,.34)}
+.menu .ic{font-size:19px;width:24px;text-align:center;flex:0 0 auto}
+.menu .sep{height:1px;background:rgba(148,163,184,.28);margin:10px 4px}
+.menu .count{margin-left:auto;background:rgba(254,243,199,.95);color:#92400e;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px}
+.menu button.active .count{background:rgba(255,255,255,.28);color:#fff}
+.content{min-width:0}.page{display:none}.page.active{display:block}
+.stats{margin-top:0}
+@media(max-width:760px){.layout{grid-template-columns:76px minmax(0,1fr);gap:12px}.sidebar{top:10px;padding:16px 8px;border-radius:22px}
+.side-logo{font-size:17px;text-align:center;padding:0}.side-sub{display:none}.menu button,.menu a{flex-direction:column;gap:3px;padding:10px 2px;font-size:10.5px;text-align:center;border-radius:14px}
+.menu .ic{width:auto;font-size:20px}.menu .count{margin:0}.top{padding:16px}.top h1{font-size:22px}}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
 </style>
 </head>
@@ -51,17 +68,33 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
   </div>
 
   <div id="panel" class="hidden">
-    <div class="top"><div><h1>MD Store Admin</h1><div class="sub">Products ও Orders — Cloudflare D1 database</div></div>
-    <div><a href="/" style="font-weight:800;color:#166534">← Store দেখুন</a> <button class="btn gray small" onclick="logout()">Logout</button></div></div>
+   <div class="layout">
+    <aside class="sidebar">
+      <div class="side-logo">MD <span>Store</span></div>
+      <div class="side-sub">Admin Panel — Cloudflare D1</div>
+      <nav class="menu">
+        <button data-page="dashboard" class="active" onclick="showPage('dashboard')"><span class="ic">🏠</span>Dashboard</button>
+        <button data-page="products" onclick="showPage('products')"><span class="ic">📦</span>Products<span class="count" id="menuProductCount">0</span></button>
+        <button data-page="add" onclick="showPage('add')"><span class="ic">➕</span>Add Product</button>
+        <button data-page="orders" onclick="showPage('orders')"><span class="ic">🧾</span>Orders<span class="count" id="menuPendingCount">0</span></button>
+        <div class="sep"></div>
+        <a href="/"><span class="ic">🛍️</span>Store দেখুন</a>
+        <button onclick="logout()"><span class="ic">🚪</span>Logout</button>
+      </nav>
+    </aside>
+    <div class="content">
+    <div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="sub">Products ও Orders — Cloudflare D1 database</div></div></div>
 
-    <section class="stats">
+    <section class="page active" id="page-dashboard"><section class="stats">
       <div class="stat"><b id="stProducts">0</b><span>Products</span></div>
       <div class="stat"><b id="stOrders">0</b><span>Orders</span></div>
       <div class="stat"><b id="stPending">0</b><span>Pending orders</span></div>
       <div class="stat"><b id="stSales">৳0</b><span>Total sales</span></div>
     </section>
+    <section class="card"><h2>স্বাগতম 👋</h2><p class="sub">বাম পাশের menu থেকে Products, Add Product আর Orders পরিচালনা করুন। নতুন order এলে Orders menu-তে pending সংখ্যা দেখাবে।</p></section>
+    </section>
 
-    <section class="card"><h2 id="formTitle">➕ নতুন Product যোগ করুন</h2>
+    <section class="page" id="page-add"><section class="card" style="margin-top:0"><h2 id="formTitle">➕ নতুন Product যোগ করুন</h2>
       <form id="productForm"><input type="hidden" id="pId">
       <div class="grid2">
         <div><label>Product name</label><input id="pName" required></div>
@@ -79,17 +112,19 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
       <p class="msg" id="productMsg"></p>
       <button class="btn">Save Product</button> <button type="button" class="btn gray" onclick="resetForm()">Clear</button>
       </form>
-    </section>
+    </section></section>
 
-    <section class="card"><h2>📦 Products</h2><div style="overflow:auto"><table>
+    <section class="page" id="page-products"><section class="card" style="margin-top:0"><h2>📦 Products</h2><div style="overflow:auto"><table>
       <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
       <tbody id="productRows"></tbody></table></div>
-    </section>
+    </section></section>
 
-    <section class="card"><h2>🧾 Orders</h2><div style="overflow:auto"><table>
+    <section class="page" id="page-orders"><section class="card" style="margin-top:0"><h2>🧾 Orders</h2><div style="overflow:auto"><table>
       <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
       <tbody id="orderRows"></tbody></table></div>
-    </section>
+    </section></section>
+    </div>
+   </div>
   </div>
 </div>
 <script>
@@ -99,6 +134,10 @@ async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Con
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
 $("loginForm").onsubmit=async e=>{e.preventDefault();pass=$("password").value;
   try{await api("/api/admin/login",{method:"POST"});sessionStorage.setItem("mdstore_admin",pass);show()}catch{$("loginMsg").textContent="ভুল password, আবার চেষ্টা করুন।"}};
+const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders"};
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+  document.querySelectorAll(".menu button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  $("pageTitle").textContent=PAGE_TITLES[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"})}
 function logout(){sessionStorage.removeItem("mdstore_admin");location.reload()}
 async function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");await load()}
 async function load(){
@@ -106,6 +145,7 @@ async function load(){
   $("stProducts").textContent=products.length;$("stOrders").textContent=orders.length;
   $("stPending").textContent=orders.filter(o=>o.status==="pending").length;
   $("stSales").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0));
+  $("menuProductCount").textContent=products.length;$("menuPendingCount").textContent=orders.filter(o=>o.status==="pending").length;
   $("productRows").innerHTML=products.map(p=>`<tr><td>${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;vertical-align:middle">`:(p.emoji||"🛍️")} <b>${p.name}</b>${p.image_ids&&p.image_ids.length?`<br><small>${p.image_ids.length}টি ছবি</small>`:""}</td><td>${p.category}</td>
     <td>${money(p.price)}${p.old_price?` <s style="color:#9ca3af">${money(p.old_price)}</s>`:""}</td>
     <td>${p.active?"✅ Active":"🚫 Hidden"}</td>
@@ -122,7 +162,7 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
   $("pId").value=p.id;$("pName").value=p.name;$("pCat").value=p.category;$("pPrice").value=p.price;
   $("pOld").value=p.old_price||0;$("pEmoji").value=p.emoji||"🛍️";$("pActive").value=p.active;
   newImages=[];deleteImageIds=[];$("pImages").value="";renderThumbs(p.image_ids||[]);
-  $("formTitle").textContent="✏️ Product Edit করুন";window.scrollTo({top:0,behavior:"smooth"})}
+  $("formTitle").textContent="✏️ Product Edit করুন";showPage("add")}
 function resetForm(){$("productForm").reset();$("pId").value="";$("pEmoji").value="🛍️";newImages=[];deleteImageIds=[];renderThumbs([]);$("formTitle").textContent="➕ নতুন Product যোগ করুন"}
 function renderThumbs(ids){
   $("existingThumbs").innerHTML=(ids||[]).filter(id=>!deleteImageIds.includes(id)).map((id,i)=>`<div class="thumb"><img src="/api/image?id=${id}">${i===0?"<span>Main</span>":""}<button type="button" onclick="removeExisting(${id})">✕</button></div>`).join("");
@@ -147,7 +187,7 @@ async function setStatus(id,status){await api("/api/admin/orders",{method:"POST"
 $("productForm").onsubmit=async e=>{e.preventDefault();
   const body={id:$("pId").value?Number($("pId").value):undefined,name:$("pName").value,category:$("pCat").value,
     price:Number($("pPrice").value),old_price:Number($("pOld").value||0),emoji:$("pEmoji").value,active:Number($("pActive").value),images:newImages,delete_image_ids:deleteImageIds};
-  try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});resetForm();$("productMsg").style.color="#166534";$("productMsg").textContent="Save হয়েছে ✅";load()}
+  try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});resetForm();await load();showPage("products")}
   catch(err){$("productMsg").style.color="#b91c1c";$("productMsg").textContent=err.message}};
 if(pass){api("/api/admin/login",{method:"POST"}).then(show).catch(()=>{sessionStorage.removeItem("mdstore_admin")})}
 </script>
