@@ -145,6 +145,48 @@ table small{color:#4b6156!important;font-size:12.5px}
   .side-logo{font-size:16px!important}
   table{font-size:13.5px!important}
 }
+
+/* ===== Admin responsive layer ===== */
+*{box-sizing:border-box}
+img,table,input,select,textarea{max-width:100%}
+.layout{width:100%}
+.content{min-width:0;overflow-wrap:break-word}
+.card{overflow:hidden}
+.card>div[style*="overflow"]{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+table{min-width:560px}
+@media(max-width:1100px){
+  .layout{grid-template-columns:224px minmax(0,1fr)!important;gap:14px!important}
+  .menu button,.menu a{font-size:14.5px!important;padding:12px!important}
+}
+@media(max-width:760px){
+  body{padding:10px!important}
+  .layout{grid-template-columns:68px minmax(0,1fr)!important;gap:10px!important}
+  .sidebar{padding:14px 6px!important;border-radius:20px!important;top:10px!important}
+  .side-logo{font-size:14px!important;line-height:1.25}
+  .menu{gap:5px!important}
+  .menu button,.menu a{flex-direction:column!important;gap:3px!important;padding:9px 2px!important;font-size:9.5px!important;text-align:center!important;line-height:1.25!important;word-break:break-word}
+  .menu .ic{font-size:19px!important;width:auto!important}
+  .menu .group-items{margin-left:0!important;padding:4px 2px!important;border-left:0!important}
+  .menu .group-items button{font-size:9.5px!important;padding:8px 2px!important}
+  .menu .chev{margin:2px auto 0!important}
+  .menu .count{margin:2px auto 0!important;min-width:20px;height:20px;font-size:11px!important}
+  .top,.topbar{padding:16px!important;border-radius:20px!important}
+  .top h1,.topbar h1{font-size:21px!important}
+  .card{padding:18px 14px!important;border-radius:20px!important;margin-top:12px!important}
+  .card h2{font-size:21px!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .stat{padding:16px 12px!important}.stat b{font-size:24px!important}
+  .grid2{grid-template-columns:1fr!important;gap:0!important}
+  table{min-width:520px;font-size:13px!important}
+  .btn{padding:10px 14px!important}
+  .section-item h4{flex-wrap:wrap}
+  #loginBox{margin:6vh auto!important;padding:0 4px}
+}
+@media(max-width:400px){
+  .layout{grid-template-columns:60px minmax(0,1fr)!important;gap:8px!important}
+  .stats{grid-template-columns:1fr 1fr!important}
+  .menu button,.menu a{font-size:9px!important}
+}
 </style>
 </head>
 <body>
@@ -162,8 +204,8 @@ table small{color:#4b6156!important;font-size:12.5px}
       <div class="side-sub">Admin Panel — Cloudflare D1</div>
       <nav class="menu">
         <button data-page="dashboard" class="active" onclick="showPage('dashboard')"><span class="ic">🏠</span>Dashboard</button>
-        <div class="group" id="productsGroup">
-          <button class="group-head" onclick="toggleGroup()"><span class="ic">📦</span>Products<span class="chev" id="groupToggleIcon">−</span></button>
+        <div class="group closed" id="productsGroup">
+          <button class="group-head" onclick="toggleGroup()"><span class="ic">📦</span>Products<span class="chev" id="groupToggleIcon">+</span></button>
           <div class="group-items">
             <button data-page="products" onclick="showPage('products')"><span class="ic">📋</span>Products<span class="count" id="menuProductCount">0</span></button>
             <button data-page="add" onclick="showPage('add')"><span class="ic">➕</span>Add Product</button>
