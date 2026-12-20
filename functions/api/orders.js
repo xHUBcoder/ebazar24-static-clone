@@ -1,6 +1,8 @@
-import { json, catalogData } from "../_lib.js";
+import { json, catalogData, clientIp, isBlocked } from "../_lib.js";
 
 export async function onRequestPost({ request, env }) {
+  const ip = clientIp(request);
+  if (await isBlocked(env, ip)) return json({ error: "আপনার IP block করা হয়েছে" }, 403);
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const name = String(body.name || "").trim();
@@ -31,13 +33,14 @@ export async function onRequestPost({ request, env }) {
   const total = subtotal + delivery;
   const orderNo = "MD" + Date.now().toString().slice(-8);
   const inserted = await env.DB.prepare(
-    "INSERT INTO orders(order_no,customer_name,mobile,address,area,subtotal,delivery,total) VALUES(?,?,?,?,?,?,?,?)"
-  ).bind(orderNo, name, mobile, address, area, subtotal, delivery, total).run();
+    "INSERT INTO orders(order_no,customer_name,mobile,address,area,subtotal,delivery,total,ip) VALUES(?,?,?,?,?,?,?,?,?)"
+  ).bind(orderNo, name, mobile, address, area, subtotal, delivery, total, ip).run();
   const orderId = inserted.meta.last_row_id;
   for (const line of lines) {
     await env.DB.prepare(
       "INSERT INTO order_items(order_id,product_name,price,qty) VALUES(?,?,?,?)"
     ).bind(orderId, line.name, line.price, line.qty).run();
   }
+  if (body.session_id) { try { await env.DB.prepare("DELETE FROM incomplete_orders WHERE session_id=?").bind(String(body.session_id).slice(0, 80)).run(); } catch {} }
   return json({ order_no: orderNo, subtotal, delivery, total }, 201);
 }
