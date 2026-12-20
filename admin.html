@@ -187,6 +187,14 @@ table{min-width:560px}
   .stats{grid-template-columns:1fr 1fr!important}
   .menu button,.menu a{font-size:9px!important}
 }
+
+/* ===== Sidebar scroll (overflow) ===== */
+.sidebar{position:sticky!important;top:18px!important;max-height:calc(100vh - 36px);overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:rgba(231,198,90,.65) transparent}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(231,198,90,.55);border-radius:999px}
+.sidebar::-webkit-scrollbar-thumb:hover{background:rgba(231,198,90,.85)}
+@media(max-width:760px){.sidebar{top:10px!important;max-height:calc(100vh - 20px)}}
 </style>
 </head>
 <body>
