@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing Page — MD Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;color:#0f172a;min-height:100vh;
+background:radial-gradient(900px 500px at 8% -5%,rgba(34,197,94,.38),transparent 60%),radial-gradient(800px 480px at 95% 0%,rgba(245,158,11,.34),transparent 60%),linear-gradient(160deg,#ecfdf5,#fff7ed 48%,#eff6ff);background-attachment:fixed}
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.glass{background:rgba(255,255,255,.58);backdrop-filter:blur(20px) saturate(1.45);border:1px solid rgba(255,255,255,.88);border-radius:28px;box-shadow:0 24px 54px rgba(15,23,42,.12);padding:28px;margin-top:18px}
+.hero{background:linear-gradient(120deg,rgba(20,83,45,.94),rgba(22,163,74,.9) 58%,rgba(245,158,11,.9));color:#fff;text-align:center;padding:46px 28px}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:0 0 12px;line-height:1.15}.hero p{font-size:17px;line-height:1.7;margin:0}
+h2{margin:0 0 12px;font-size:26px}.body{color:#475569;line-height:1.8;white-space:pre-line}
+.benefits{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.benefit{background:rgba(255,255,255,.72);border-radius:18px;padding:16px;font-weight:750}
+.pimg{width:100%;height:auto;display:block;border-radius:22px}
+.price{font-size:34px;font-weight:800;color:#14532d}.old{font-size:19px;color:#94a3b8;text-decoration:line-through;margin-left:8px}
+label{display:block;font-weight:750;margin:14px 0 6px}input,textarea,select{width:100%;border:1.5px solid rgba(148,163,184,.45);border-radius:14px;padding:12px;font:inherit;background:rgba(255,255,255,.85)}
+.order{width:100%;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:16px;padding:16px;font-weight:800;font-size:17px;margin-top:18px;cursor:pointer;box-shadow:0 14px 30px rgba(22,163,74,.34)}
+.note{background:rgba(254,243,199,.85);border:1px solid rgba(245,158,11,.35);border-radius:14px;padding:12px 14px;margin-top:14px;line-height:1.6}
+.opts{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0}.opts button{border:1.5px solid rgba(148,163,184,.5);background:rgba(255,255,255,.85);border-radius:999px;padding:9px 17px;font-weight:800;cursor:pointer}
+.opts button.active{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border-color:transparent}
+.qty{display:flex;align-items:center;gap:12px;font-weight:800}.qty button{width:38px;height:38px;border-radius:999px;border:0;background:#ecfdf5;font-size:19px;font-weight:900;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:rgba(15,23,42,.92);color:#fff;padding:14px 22px;border-radius:999px;font-weight:750;z-index:80;transition:.25s;opacity:0}.toast.show{transform:translateX(-50%);opacity:1}
+@media(max-width:640px){.benefits{grid-template-columns:1fr}.glass{padding:22px}}
+.radio-group{display:grid;gap:9px;margin-top:8px}
+.radio-opt{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.78);border:1.5px solid rgba(148,163,184,.45);border-radius:16px;padding:13px 15px;cursor:pointer;font-weight:750;transition:.16s}
+.radio-opt:has(input:checked){border-color:#16a34a;background:rgba(220,252,231,.85);box-shadow:0 10px 22px rgba(22,163,74,.18)}
+.radio-opt input{width:19px;height:19px;accent-color:#16a34a;flex:0 0 auto}
+.radio-opt .charge{margin-left:auto;font-weight:850;color:#14532d}
+</style>
+</head>
+<body>
+<main id="main"><section class="glass"><p>Loading…</p></section></main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),money=n=>"৳"+Number(n).toLocaleString("en-IN");
+const slug=new URLSearchParams(location.search).get("slug")||"";
+let page=null,product=null,qty=1,curArea="dhaka",selSize="",selColor="",SETTINGS={delivery_dhaka:60,delivery_outside:120,free_delivery_min:2000,phone:"01318630088"};
+const SESSION_ID=localStorage.getItem("mdstore_session")||(()=>{const s="s"+Date.now()+Math.random().toString(36).slice(2,10);localStorage.setItem("mdstore_session",s);return s})();
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function totals(area){const sub=product?product.price*qty:0;const del=!sub?0:(area==="dhaka"?(sub>=SETTINGS.free_delivery_min?0:SETTINGS.delivery_dhaka):SETTINGS.delivery_outside);return{sub,del,grand:sub+del}}
+function sectionHtml(s){
+  if(s.type==="hero")return `<section class="glass hero"><h1>${esc(s.title||page.title)}</h1><p>${esc(s.body)}</p></section>`;
+  if(s.type==="benefits"){const items=String(s.body||"").split("\n").filter(Boolean);
+    return `<section class="glass"><h2>${esc(s.title||"কেন কিনবেন?")}</h2><div class="benefits">${items.map(i=>`<div class="benefit">✅ ${esc(i)}</div>`).join("")}</div></section>`}
+  if(s.type==="image"){const img=product&&product.image_ids&&product.image_ids[0];
+    return `<section class="glass">${s.title?`<h2>${esc(s.title)}</h2>`:""}${img?`<img class="pimg" src="/api/image?id=${img}" alt="${esc(product.name)}">`:`<div style="font-size:110px;text-align:center">${product?esc(product.emoji||"🛍️"):"🛍️"}</div>`}${s.body?`<p class="body">${esc(s.body)}</p>`:""}</section>`}
+  if(s.type==="reviews")return `<section class="glass"><h2>${esc(s.title||"Reviews")}</h2><p class="body">${esc(s.body||"⭐⭐⭐⭐⭐ কাস্টমারদের পছন্দের product।")}</p></section>`;
+  if(s.type==="order_form")return orderFormHtml(s);
+  return `<section class="glass"><h2>${esc(s.title)}</h2><p class="body">${esc(s.body)}</p></section>`;
+}
+function orderFormHtml(s){
+  if(!product)return `<section class="glass"><h2>${esc(s.title||"অর্ডার করুন")}</h2><p class="body">Product পাওয়া যায়নি।</p></section>`;
+  const t=totals(curArea);
+  return `<section class="glass" id="orderBox"><h2>${esc(s.title||"অর্ডার করুন")}</h2>
+   <div style="font-size:20px;font-weight:800">${esc(product.name)}</div>
+   <div><span class="price">${money(product.price)}</span>${product.old_price?`<span class="old">${money(product.old_price)}</span>`:""}</div>
+   ${product.sizes&&product.sizes.length?`<label>Size বেছে নিন</label><div class="opts">${product.sizes.map(x=>`<button type="button" class="${x===selSize?"active":""}" onclick="pickSize('${esc(x)}')">${esc(x)}</button>`).join("")}</div>`:""}
+   ${product.colors&&product.colors.length?`<label>Color বেছে নিন</label><div class="opts">${product.colors.map(x=>`<button type="button" class="${x===selColor?"active":""}" onclick="pickColor('${esc(x)}')">${esc(x)}</button>`).join("")}</div>`:""}
+   <label>Qty</label><div class="qty"><button type="button" onclick="setQty(qty-1)">−</button><b>${qty}</b><button type="button" onclick="setQty(qty+1)">+</button></div>
+   <form id="orderForm">
+    <h3 style="margin:20px 0 4px">Please fillup contact &amp; delivery address</h3>
+    <label>আপনার নাম</label><input required name="name" placeholder="নাম লিখুন">
+    <label>Mobile number</label><input required name="mobile" inputmode="tel" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX">
+    <label>পুরো ঠিকানা</label><textarea required name="address" rows="3" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
+    <label>Delivery charge — এলাকা বেছে নিন</label>
+    <div class="radio-group">
+      <label class="radio-opt"><input type="radio" name="area" value="dhaka" ${curArea==="dhaka"?"checked":""} onchange="curArea='dhaka';render()">ঢাকার ভিতরে<span class="charge" id="chargeDhaka"></span></label>
+      <label class="radio-opt"><input type="radio" name="area" value="outside" ${curArea==="outside"?"checked":""} onchange="curArea='outside';render()">ঢাকার বাইরে<span class="charge" id="chargeOutside"></span></label>
+    </div>
+    <div class="note">মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি":money(t.del)}</div>
+    <button class="order" type="submit">অর্ডার নিশ্চিত করুন</button>
+   </form></section>`;
+}
+function render(){
+  document.title=page.title+" — MD Store";
+  const sections=page.sections&&page.sections.length?page.sections:[{type:"hero",title:page.title,body:""},{type:"image",title:"",body:""},{type:"order_form",title:"অর্ডার করুন",body:""}];
+  const keep={};const old=$("orderForm");
+  if(old){const f=new FormData(old);keep.name=f.get("name");keep.mobile=f.get("mobile");keep.address=f.get("address");keep.area=f.get("area")}
+  $("main").innerHTML=sections.map(sectionHtml).join("");
+  const cd=$("chargeDhaka"),co=$("chargeOutside");if(cd)cd.textContent=money(SETTINGS.delivery_dhaka);if(co)co.textContent=money(SETTINGS.delivery_outside);
+  const form=$("orderForm");
+  if(form){if(keep.name)form.name.value=keep.name;if(keep.mobile)form.mobile.value=keep.mobile;
+    if(keep.address)form.address.value=keep.address;if(keep.area){curArea=keep.area;document.querySelectorAll('input[name="area"]').forEach(r=>r.checked=r.value===curArea)}
+    form.addEventListener("input",()=>captureIncomplete(form));
+    form.onsubmit=submitOrder;}
+}
+function pickSize(s){selSize=s;render()}function pickColor(c){selColor=c;render()}
+function setQty(q){qty=Math.max(1,Math.min(99,q));render()}
+let incompleteTimer;
+function captureIncomplete(form){clearTimeout(incompleteTimer);incompleteTimer=setTimeout(()=>{const f=new FormData(form);
+  fetch("/api/incomplete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    session_id:SESSION_ID,name:f.get("name")||"",mobile:f.get("mobile")||"",address:f.get("address")||"",
+    area:f.get("area")||"dhaka",source:"landing:"+slug,
+    items:product?[{id:product.id,qty,size:selSize,color:selColor}]:[]})}).catch(()=>{})},700)}
+async function submitOrder(e){e.preventDefault();const form=e.target;const f=new FormData(form);
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে…";
+  try{const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:f.get("area"),
+      session_id:SESSION_ID,items:[{id:product.id,qty,size:selSize,color:selColor}]})});
+    const data=await res.json();if(!res.ok)throw new Error(data.error||"Order failed");
+    $("main").innerHTML=`<section class="glass" style="text-align:center"><div style="font-size:70px">✅</div>
+      <h2>ধন্যবাদ, ${esc(f.get("name"))}!</h2><p class="body">আপনার অর্ডার নম্বর: <b>${data.order_no}</b><br>মোট: <b>${money(data.total)}</b> (Cash on Delivery)</p></section>`;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(err){btn.disabled=false;btn.textContent="অর্ডার নিশ্চিত করুন";toast(err.message||"অর্ডার পাঠানো যায়নি")}}
+let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+fetch("/api/catalog").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d.settings)SETTINGS={...SETTINGS,...d.settings,
+  delivery_dhaka:parseInt(d.settings.delivery_dhaka,10)||60,delivery_outside:parseInt(d.settings.delivery_outside,10)||120,
+  free_delivery_min:parseInt(d.settings.free_delivery_min,10)||2000};if(page)render()}).catch(()=>{});
+fetch("/api/landing?slug="+encodeURIComponent(slug)).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  page=d.page;product=d.product;
+  if(product){selSize=(product.sizes||[])[0]||"";selColor=(product.colors||[])[0]||""}
+  render();
+}).catch(()=>{$("main").innerHTML=`<section class="glass" style="text-align:center"><h2>Landing page পাওয়া যায়নি</h2><p class="body">Link-টা ঠিক আছে কি না দেখুন, অথবা <a href="/" style="color:#166534;font-weight:800">store-এ যান</a>।</p></section>`});
+</script>
+</body>
+</html>

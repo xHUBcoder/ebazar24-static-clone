@@ -75,6 +75,11 @@ header.compact .cartbtn{width:44px;height:44px}
 .card h3{font-size:12px;font-weight:750;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
 .cprice{font-size:17px}.card .add{width:100%;padding:5px 6px;font-size:15px}
 .card .view{background:none;border:0;color:#15803d;font-weight:800;font-size:13.5px;padding:7px 4px 2px;text-align:center;text-decoration:underline;text-underline-offset:3px}}
+.radio-group{display:grid;gap:9px;margin-top:8px}
+.radio-opt{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.78);border:1.5px solid rgba(148,163,184,.45);border-radius:16px;padding:13px 15px;cursor:pointer;font-weight:750;transition:.16s}
+.radio-opt:has(input:checked){border-color:#16a34a;background:rgba(220,252,231,.85);box-shadow:0 10px 22px rgba(22,163,74,.18)}
+.radio-opt input{width:19px;height:19px;accent-color:#16a34a;flex:0 0 auto}
+.radio-opt .charge{margin-left:auto;font-weight:850;color:#14532d}
 </style>
 </head>
 <body>
@@ -100,9 +105,11 @@ header.compact .cartbtn{width:44px;height:44px}
   <aside class="panel"><header><h3>🛒 আপনার কার্ট</h3><button class="x" onclick="closeCart()">✕</button></header>
     <div class="items" id="cartItems"></div>
     <div class="totals">
-      <label style="font-weight:750">ডেলিভারি এলাকা
-      <select id="area" style="width:100%;margin-top:6px;border:1.5px solid rgba(148,163,184,.5);border-radius:12px;padding:11px;font:inherit;background:rgba(255,255,255,.85)">
-        <option value="dhaka">ঢাকার ভিতরে</option><option value="outside">ঢাকার বাইরে</option></select></label>
+      <div style="font-weight:800">Delivery charge — এলাকা বেছে নিন</div>
+      <div class="radio-group" id="areaRadios">
+        <label class="radio-opt"><input type="radio" name="area" value="dhaka" checked onchange="renderCart()">ঢাকার ভিতরে<span class="charge" id="chargeDhaka">৳60</span></label>
+        <label class="radio-opt"><input type="radio" name="area" value="outside" onchange="renderCart()">ঢাকার বাইরে<span class="charge" id="chargeOutside">৳120</span></label>
+      </div>
       <div><span>Subtotal</span><b id="subTotal">৳0</b></div>
       <div><span>Delivery charge</span><b id="delCharge">৳0</b></div>
       <div class="grand"><span>Total</span><span id="grandTotal">৳0</span></div>
@@ -169,16 +176,29 @@ function addCart(id,q){if(id===product.id){if(!variantOk())return;const k=varian
 function orderNow(){if(!variantOk())return;const k=variantKey(product.id);cart[k]=(cart[k]||0)+qty;saveCart();checkout()}
 function setCartQty(id,q){if(q<=0)delete cart[id];else cart[id]=q;saveCart()}
 function cartList(){return Object.entries(cart).map(([key,q])=>{const [id,size,color]=key.split("|");return{key,p:PRODUCTS.find(x=>x.id==id),q,size:size||"",color:color||""}}).filter(x=>x.p)}
-function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const del=sub===0?0:($("area").value==="dhaka"?(sub>=SETTINGS.free_delivery_min?0:SETTINGS.delivery_dhaka):SETTINGS.delivery_outside);return{sub,del,grand:sub+del}}
+function areaValue(){const r=document.querySelector('input[name="checkoutArea"]:checked')||document.querySelector('input[name="area"]:checked');return r?r.value:"dhaka"}
+function syncArea(v){document.querySelectorAll('input[name="area"],input[name="checkoutArea"]').forEach(r=>r.checked=r.value===v);renderCart();updateCheckoutNote()}
+function updateCheckoutNote(){const n=document.getElementById("checkoutNote");if(!n)return;const t=totals();
+  n.innerHTML=`মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি 🎉":money(t.del)}`}
+function totals(){const sub=cartList().reduce((s,x)=>s+x.p.price*x.q,0);const del=sub===0?0:(areaValue()==="dhaka"?(sub>=SETTINGS.free_delivery_min?0:SETTINGS.delivery_dhaka):SETTINGS.delivery_outside);return{sub,del,grand:sub+del}}
 function renderCart(){const list=cartList();const cc=list.reduce((s,x)=>s+x.q,0);const badge=$("cartCount");badge.textContent=cc;badge.style.display=cc?"grid":"none";const fc=$("floatCount");if(fc)fc.textContent=cc;const fb=$("floatCart");if(fb)fb.classList.toggle("show",cc>0);
   $("cartItems").innerHTML=list.length?list.map(({key,p,q,size,color})=>`<div class="item"><div class="em">${p.emoji||"🛍️"}</div>
    <div style="flex:1"><h4>${p.name}${size||color?` <small>(${[size,color].filter(Boolean).join(", ")})</small>`:""}</h4><div>${money(p.price)} × ${q} = <b>${money(p.price*q)}</b></div>
    <div style="display:flex;gap:8px;align-items:center;margin-top:7px"><button onclick="setCartQty('${key}',${q-1})">−</button><b>${q}</b><button onclick="setCartQty('${key}',${q+1})">+</button>
    <button onclick="setCartQty('${key}',0)">বাদ দিন</button></div></div></div>`).join("")
    :`<p style="text-align:center;color:#64748b;padding:30px 0">কার্ট খালি।</p>`;
+  const cd=$("chargeDhaka"),co=$("chargeOutside");if(cd)cd.textContent=money(SETTINGS.delivery_dhaka);if(co)co.textContent=money(SETTINGS.delivery_outside);
   const t=totals();$("subTotal").textContent=money(t.sub);$("delCharge").textContent=t.sub&&t.del===0?"ফ্রি 🎉":money(t.del);$("grandTotal").textContent=money(t.grand)}
 function openCart(){$("drawer").classList.add("open")}function closeCart(){$("drawer").classList.remove("open")}
 function closeModal(){$("modal").classList.remove("open")}
+
+const SESSION_ID=localStorage.getItem("mdstore_session")||(()=>{const s="s"+Date.now()+Math.random().toString(36).slice(2,10);localStorage.setItem("mdstore_session",s);return s})();
+let incompleteTimer;
+function captureIncomplete(form){clearTimeout(incompleteTimer);incompleteTimer=setTimeout(()=>{const f=new FormData(form);
+  fetch("/api/incomplete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    session_id:SESSION_ID,name:f.get("name")||"",mobile:f.get("mobile")||"",address:f.get("address")||"",
+    area:areaValue(),source:location.pathname,
+    items:cartList().map(x=>({id:x.p.id,qty:x.q,size:x.size||"",color:x.color||""}))})}).catch(()=>{})},700)}
 function checkout(){if(!cartList().length){toast("আগে কার্টে পণ্য যোগ করুন");return}
   const t=totals();closeCart();
   $("modalBox").innerHTML=`<button class="x" style="float:right" onclick="closeModal()">✕</button>
@@ -186,12 +206,18 @@ function checkout(){if(!cartList().length){toast("আগে কার্টে �
    <form id="orderForm"><label>আপনার নাম</label><input required name="name" placeholder="নাম লিখুন">
    <label>Mobile number</label><input required name="mobile" inputmode="tel" pattern="01[0-9]{9}" placeholder="01XXXXXXXXX">
    <label>পুরো ঠিকানা</label><textarea required name="address" rows="3" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea>
-   <div class="note">মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি":money(t.del)}<br>অর্ডারটি সরাসরি store-এর admin panel-এ যাবে।</div>
+   <label>Delivery charge — এলাকা বেছে নিন</label>
+   <div class="radio-group">
+     <label class="radio-opt"><input type="radio" name="checkoutArea" value="dhaka" ${areaValue()==="dhaka"?"checked":""} onchange="syncArea('dhaka')">ঢাকার ভিতরে<span class="charge">${money(SETTINGS.delivery_dhaka)}</span></label>
+     <label class="radio-opt"><input type="radio" name="checkoutArea" value="outside" ${areaValue()==="outside"?"checked":""} onchange="syncArea('outside')">ঢাকার বাইরে<span class="charge">${money(SETTINGS.delivery_outside)}</span></label>
+   </div>
+   <div class="note" id="checkoutNote">মোট পরিশোধ (Cash on Delivery): <b>${money(t.grand)}</b> — পণ্য ${money(t.sub)} + ডেলিভারি ${t.del===0?"ফ্রি":money(t.del)}<br>অর্ডারটি সরাসরি store-এর admin panel-এ যাবে।</div>
    <button class="checkout" type="submit">অর্ডার নিশ্চিত করুন</button></form>`;
   $("modal").classList.add("open");
+  $("orderForm").addEventListener("input",e=>captureIncomplete(e.target.form));
   $("orderForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে…";
    try{const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:$("area").value,items:cartList().map(x=>({id:x.p.id,qty:x.q,size:x.size,color:x.color}))})});
+     body:JSON.stringify({name:f.get("name"),mobile:f.get("mobile"),address:f.get("address"),area:areaValue(),session_id:SESSION_ID,items:cartList().map(x=>({id:x.p.id,qty:x.q,size:x.size,color:x.color}))})});
     const data=await res.json();if(!res.ok)throw new Error(data.error||"Order failed");
     cart={};saveCart();
     $("modalBox").innerHTML=`<div style="text-align:center;padding:12px 0"><div style="font-size:64px">✅</div><h3>ধন্যবাদ, ${f.get("name")}!</h3>
@@ -199,7 +225,7 @@ function checkout(){if(!cartList().length){toast("আগে কার্টে �
      <button class="checkout" onclick="closeModal()">কেনাকাটা চালিয়ে যান</button></div>`;
    }catch(err){btn.disabled=false;btn.textContent="অর্ডার নিশ্চিত করুন";toast("অর্ডার পাঠানো যায়নি, আবার চেষ্টা করুন")}}}
 let toastTimer;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
-$("area").onchange=renderCart;
+
 let lastY=window.scrollY;const headerEl=document.querySelector("header");
 window.addEventListener("scroll",()=>{const y=window.scrollY;
   headerEl.classList.toggle("compact",y>70);

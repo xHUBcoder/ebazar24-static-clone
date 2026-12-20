@@ -64,6 +64,10 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
 .menu .ic{width:auto;font-size:20px}.menu .count{margin:0}.menu .chev{display:none}.menu .group-items{margin-left:0;padding-left:0;border-left:0;max-height:520px}.menu .group-items button{padding:8px 2px;font-size:10px}.top{padding:16px}.top h1{font-size:22px}}
 .checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;align-items:center;gap:6px;margin:0;background:rgba(255,255,255,.75);border:1px solid rgba(148,163,184,.4);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:700}
 .checks input{width:auto}.swatch{display:inline-block;width:16px;height:16px;border-radius:999px;border:1px solid rgba(15,23,42,.25);vertical-align:-3px;margin-right:6px}
+.section-item{background:rgba(255,255,255,.78);border:1.5px dashed rgba(34,197,94,.55);border-radius:18px;padding:14px;margin-top:10px;cursor:grab}
+.section-item.dragging{opacity:.45}.section-item h4{margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.section-item textarea{width:100%;border:1.5px solid rgba(148,163,184,.45);border-radius:12px;padding:10px;font:inherit;background:rgba(255,255,255,.85)}
+.add-sec{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}table{font-size:14px}}
 </style>
 </head>
@@ -93,6 +97,9 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
           </div>
         </div>
         <button data-page="orders" onclick="showPage('orders')"><span class="ic">🧾</span>Orders<span class="count" id="menuPendingCount">0</span></button>
+        <button data-page="incomplete" onclick="showPage('incomplete')"><span class="ic">⏳</span>Incomplete Orders<span class="count" id="menuIncompleteCount">0</span></button>
+        <button data-page="landing" onclick="showPage('landing')"><span class="ic">🚀</span>Landing Pages</button>
+        <button data-page="blocked" onclick="showPage('blocked')"><span class="ic">🚫</span>IP Blocklist</button>
         <button data-page="settings" onclick="showPage('settings')"><span class="ic">⚙️</span>Settings</button>
         <div class="sep"></div>
         <a href="/"><span class="ic">🛍️</span>Store দেখুন</a>
@@ -189,18 +196,60 @@ th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
       <button class="btn">Save Settings</button></form>
       <p class="sub">Settings save করলে store-এর নাম, phone, WhatsApp, Messenger আর delivery charge সঙ্গে সঙ্গে বদলে যাবে।</p>
     </section></section>
+
+    <section class="page" id="page-incomplete"><section class="card" style="margin-top:0"><h2>⏳ Incomplete Orders</h2>
+      <p class="sub">Checkout শুরু করে অর্ডার শেষ করেনি এমন customer-রা এখানে আসবে। Complete করলে অর্ডারটা Orders-এ চলে যাবে।</p>
+      <div style="overflow:auto"><table><thead><tr><th>Customer</th><th>Items</th><th>Total</th><th>IP</th><th>সময়</th><th>Action</th></tr></thead>
+      <tbody id="incompleteRows"></tbody></table></div>
+    </section></section>
+
+    <section class="page" id="page-landing"><section class="card" style="margin-top:0"><h2>🚀 Landing Pages</h2>
+      <form id="landingForm"><input type="hidden" id="lpId"><div class="grid2">
+        <div><label>Landing page title</label><input id="lpTitle" required placeholder="যেমন: ঈদ অফার — Salwar Kameez"></div>
+        <div><label>Slug (link: /landing?slug=...)</label><input id="lpSlug" required placeholder="eid-offer"></div>
+        <div><label>Product (default product list থেকে)</label><select id="lpProduct"></select></div>
+        <div><label>Status</label><select id="lpActive"><option value="1">Active</option><option value="0">Hidden</option></select></div>
+      </div>
+      <label style="margin-top:18px">Page design — section গুলো drag করে উপরে/নিচে সাজান</label>
+      <div id="lpSections"></div>
+      <div class="add-sec">
+        <button type="button" class="btn gray small" onclick="addSection('hero')">+ Hero</button>
+        <button type="button" class="btn gray small" onclick="addSection('image')">+ Product Image</button>
+        <button type="button" class="btn gray small" onclick="addSection('benefits')">+ Benefits</button>
+        <button type="button" class="btn gray small" onclick="addSection('text')">+ Text</button>
+        <button type="button" class="btn gray small" onclick="addSection('reviews')">+ Reviews</button>
+        <button type="button" class="btn gray small" onclick="addSection('order_form')">+ Order Form</button>
+      </div>
+      <p class="msg" id="landingMsg"></p>
+      <button class="btn">Save Landing Page</button> <button type="button" class="btn gray" onclick="resetLanding()">Clear / নতুন</button>
+      </form>
+      <div style="overflow:auto;margin-top:20px"><table><thead><tr><th>Title</th><th>Link</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="landingRows"></tbody></table></div>
+    </section></section>
+
+    <section class="page" id="page-blocked"><section class="card" style="margin-top:0"><h2>🚫 IP Blocklist</h2>
+      <form id="blockForm"><div class="grid2">
+        <div><label>IP address block করুন</label><input id="blockIp" required placeholder="যেমন: 103.25.10.5"></div>
+        <div><label>কারণ (optional)</label><input id="blockReason" placeholder="Fake order"></div>
+      </div><p class="msg" id="blockMsg"></p>
+      <button class="btn red">Block IP</button></form>
+      <p class="sub">Block করা IP থেকে order বা incomplete order আসবে না। দরকার হলে Unblock করে দিলেই আবার order করতে পারবে।</p>
+      <div style="overflow:auto"><table><thead><tr><th>IP</th><th>কারণ</th><th>সময়</th><th>Action</th></tr></thead>
+      <tbody id="blockedRows"></tbody></table></div>
+    </section></section>
     </div>
    </div>
   </div>
 </div>
 <script>
 let pass=sessionStorage.getItem("mdstore_admin")||"",products=[],orders=[],newImages=[],deleteImageIds=[],catalog={categories:[],sizes:[],colors:[],settings:{}};
+let incompleteOrders=[],landingPages=[],blockedIps=[],lpSections=[];
 const $=id=>document.getElementById(id),money=n=>"৳"+Number(n).toLocaleString("en-IN");
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-admin-password":pass,...(opts.headers||{})}});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed");return d}
 $("loginForm").onsubmit=async e=>{e.preventDefault();pass=$("password").value;
   try{await api("/api/admin/login",{method:"POST"});sessionStorage.setItem("mdstore_admin",pass);show()}catch{$("loginMsg").textContent="ভুল password, আবার চেষ্টা করুন।"}};
-const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders",categories:"Category",sizes:"Size",colors:"Color",settings:"Settings"};
+const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders",categories:"Category",sizes:"Size",colors:"Color",settings:"Settings",incomplete:"Incomplete Orders",landing:"Landing Pages",blocked:"IP Blocklist"};
 function toggleGroup(){$("productsGroup").classList.toggle("closed")}
 function showPage(name){if(["products","add","categories","sizes","colors"].includes(name))$("productsGroup").classList.remove("closed");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   document.querySelectorAll(".menu button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
@@ -209,6 +258,11 @@ function logout(){sessionStorage.removeItem("mdstore_admin");location.reload()}
 async function show(){$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");await load()}
 async function load(){
   [products,orders,catalog]=await Promise.all([api("/api/admin/products").then(d=>d.products),api("/api/admin/orders").then(d=>d.orders),api("/api/admin/catalog")]);renderCatalog();
+  [incompleteOrders,landingPages,blockedIps]=await Promise.all([
+    api("/api/admin/incomplete").then(d=>d.incomplete).catch(()=>[]),
+    api("/api/admin/landing").then(d=>d.pages).catch(()=>[]),
+    api("/api/admin/blocked").then(d=>d.blocked).catch(()=>[])]);
+  renderIncomplete();renderLandingList();renderBlocked();
   $("stProducts").textContent=products.length;$("stOrders").textContent=orders.length;
   $("stPending").textContent=orders.filter(o=>o.status==="pending").length;
   $("stSales").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+o.total,0));
@@ -222,7 +276,7 @@ async function load(){
     <td><b>${o.customer_name}</b><br>${o.mobile}<br><small>${o.address} (${o.area==="dhaka"?"ঢাকা":"ঢাকার বাইরে"})</small></td>
     <td>${o.items.map(i=>`${i.product_name} × ${i.qty}`).join("<br>")}</td>
     <td><b>${money(o.total)}</b><br><small>Delivery ${o.delivery?money(o.delivery):"ফ্রি"}</small></td>
-    <td><span class="badge ${o.status}">${o.status}</span><br><select style="margin-top:7px;padding:7px" onchange="setStatus(${o.id},this.value)">
+    <td><span class="badge ${o.status}">${o.status}</span>${o.ip?`<br><small>IP: ${o.ip}</small><br><button class="btn red small" style="margin-top:5px" onclick="blockIp('${o.ip}')">🚫 Block IP</button>`:""}<br><select style="margin-top:7px;padding:7px" onchange="setStatus(${o.id},this.value)">
       ${["pending","confirmed","delivered","cancelled"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="5">এখনো কোনো অর্ডার আসেনি</td></tr>`;
 }
 
@@ -264,6 +318,94 @@ $("settingsForm").onsubmit=async e=>{e.preventDefault();const values={};
   try{catalog=await api("/api/admin/catalog",{method:"POST",body:JSON.stringify({type:"settings",values})});
     renderCatalog();$("settingsMsg").style.color="#166534";$("settingsMsg").textContent="Settings save হয়েছে ✅"}
   catch(err){$("settingsMsg").style.color="#b91c1c";$("settingsMsg").textContent=err.message}};
+
+function renderIncomplete(){
+  $("menuIncompleteCount").textContent=incompleteOrders.length;
+  $("incompleteRows").innerHTML=incompleteOrders.map(o=>`<tr>
+    <td><b>${o.customer_name||"—"}</b><br>${o.mobile||""}<br><small>${o.address||""} (${o.area==="dhaka"?"ঢাকা":"ঢাকার বাইরে"})</small><br><small>${o.source||""}</small></td>
+    <td>${(o.items||[]).map(i=>`${i.name} × ${i.qty}`).join("<br>")||"—"}</td>
+    <td><b>${money(o.total)}</b><br><small>Delivery ${o.delivery?money(o.delivery):"ফ্রি"}</small></td>
+    <td>${o.ip||"—"}</td>
+    <td><small>${new Date(o.updated_at+"Z").toLocaleString()}</small></td>
+    <td><button class="btn small" onclick="completeIncomplete(${o.id})">✅ Complete</button>
+    ${o.ip?`<button class="btn red small" onclick="blockIp('${o.ip}')">🚫 Block IP</button>`:""}
+    <button class="btn gray small" onclick="deleteIncomplete(${o.id})">Delete</button></td></tr>`).join("")
+    ||`<tr><td colspan="6">কোনো incomplete order নেই 🎉</td></tr>`;
+}
+async function completeIncomplete(id){if(!confirm("এই incomplete order-টা complete করে Orders-এ পাঠাবেন?"))return;
+  try{const d=await api("/api/admin/incomplete",{method:"POST",body:JSON.stringify({id,action:"complete"})});
+    alert("Complete হয়েছে ✅ Order no: "+d.order_no);await load();showPage("orders")}
+  catch(err){alert(err.message)}}
+async function deleteIncomplete(id){if(!confirm("Delete করবেন?"))return;
+  await api("/api/admin/incomplete",{method:"POST",body:JSON.stringify({id,action:"delete"})});load()}
+function renderBlocked(){
+  $("blockedRows").innerHTML=blockedIps.map(b=>`<tr><td><b>${b.ip}</b></td><td>${b.reason||""}</td>
+    <td><small>${new Date(b.created_at+"Z").toLocaleString()}</small></td>
+    <td><button class="btn gray small" onclick="unblockIp('${b.ip}')">Unblock</button></td></tr>`).join("")
+    ||`<tr><td colspan="4">কোনো IP block করা নেই</td></tr>`;
+}
+async function blockIp(ip){if(!confirm(ip+" — এই IP block করবেন?"))return;
+  const d=await api("/api/admin/blocked",{method:"POST",body:JSON.stringify({ip,reason:"Blocked from admin"})});
+  blockedIps=d.blocked;renderBlocked();alert("IP block হয়েছে 🚫")}
+async function unblockIp(ip){const d=await api("/api/admin/blocked",{method:"POST",body:JSON.stringify({ip,action:"unblock"})});
+  blockedIps=d.blocked;renderBlocked()}
+$("blockForm").onsubmit=async e=>{e.preventDefault();
+  try{const d=await api("/api/admin/blocked",{method:"POST",body:JSON.stringify({ip:$("blockIp").value.trim(),reason:$("blockReason").value})});
+    blockedIps=d.blocked;renderBlocked();e.target.reset();
+    $("blockMsg").style.color="#166534";$("blockMsg").textContent="IP block হয়েছে 🚫"}
+  catch(err){$("blockMsg").style.color="#b91c1c";$("blockMsg").textContent=err.message}};
+const SECTION_LABELS={hero:"🦸 Hero Banner",image:"🖼️ Product Image",benefits:"✅ Benefits",text:"📝 Text",reviews:"⭐ Reviews",order_form:"🧾 Order Form (Checkout)"};
+function defaultSections(){return [
+  {type:"hero",title:"",body:""},
+  {type:"image",title:"",body:""},
+  {type:"benefits",title:"কেন কিনবেন?",body:"Cash on Delivery সারা দেশে\nদ্রুত delivery\nQuality product"},
+  {type:"order_form",title:"অর্ডার করুন",body:""}]}
+function renderSections(){
+  $("lpSections").innerHTML=lpSections.map((s,i)=>`<div class="section-item" draggable="true" data-i="${i}"
+      ondragstart="dragStart(event,${i})" ondragover="event.preventDefault()" ondrop="dropSection(event,${i})" ondragend="this.classList.remove('dragging')">
+    <h4>⠿ ${SECTION_LABELS[s.type]||s.type}
+      <span style="margin-left:auto">
+      <button type="button" class="btn gray small" onclick="moveSection(${i},-1)">↑</button>
+      <button type="button" class="btn gray small" onclick="moveSection(${i},1)">↓</button>
+      <button type="button" class="btn red small" onclick="removeSection(${i})">✕</button></span></h4>
+    <label>Title</label><input value="${(s.title||"").replace(/"/g,"&quot;")}" oninput="lpSections[${i}].title=this.value">
+    ${s.type!=="order_form"&&s.type!=="image"?`<label>Text ${s.type==="benefits"?"(প্রতি লাইনে একটা benefit)":""}</label><textarea rows="3" oninput="lpSections[${i}].body=this.value">${s.body||""}</textarea>`:""}
+  </div>`).join("")||`<p class="sub">কোনো section নেই — নিচের button দিয়ে যোগ করুন।</p>`;
+}
+let dragIndex=null;
+function dragStart(e,i){dragIndex=i;e.currentTarget.classList.add("dragging");e.dataTransfer.effectAllowed="move"}
+function dropSection(e,i){e.preventDefault();if(dragIndex===null||dragIndex===i)return;
+  const [moved]=lpSections.splice(dragIndex,1);lpSections.splice(i,0,moved);dragIndex=null;renderSections()}
+function moveSection(i,dir){const j=i+dir;if(j<0||j>=lpSections.length)return;
+  [lpSections[i],lpSections[j]]=[lpSections[j],lpSections[i]];renderSections()}
+function removeSection(i){lpSections.splice(i,1);renderSections()}
+function addSection(type){lpSections.push({type,title:"",body:""});renderSections()}
+function resetLanding(){$("landingForm").reset();$("lpId").value="";lpSections=defaultSections();renderSections()}
+function renderLandingList(){
+  $("lpProduct").innerHTML=products.map(p=>`<option value="${p.id}">${p.name} — ${money(p.price)}</option>`).join("");
+  $("landingRows").innerHTML=landingPages.map(pg=>`<tr><td><b>${pg.title}</b></td>
+    <td><a href="/landing?slug=${pg.slug}" target="_blank" style="color:#166534;font-weight:800">/landing?slug=${pg.slug}</a></td>
+    <td>${pg.active?"✅ Active":"🚫 Hidden"}</td>
+    <td><button class="btn gray small" onclick="editLanding(${pg.id})">Edit</button>
+    <button class="btn red small" onclick="deleteLanding(${pg.id})">Delete</button></td></tr>`).join("")
+    ||`<tr><td colspan="4">এখনো কোনো landing page নেই</td></tr>`;
+}
+function editLanding(id){const pg=landingPages.find(x=>x.id===id);if(!pg)return;
+  $("lpId").value=pg.id;$("lpTitle").value=pg.title;$("lpSlug").value=pg.slug;
+  $("lpProduct").value=pg.product_id||"";$("lpActive").value=pg.active;
+  lpSections=(pg.sections&&pg.sections.length)?pg.sections:defaultSections();renderSections();
+  window.scrollTo({top:0,behavior:"smooth"})}
+async function deleteLanding(id){if(!confirm("Landing page delete করবেন?"))return;
+  await api("/api/admin/landing",{method:"POST",body:JSON.stringify({id,action:"delete"})});load()}
+$("landingForm").onsubmit=async e=>{e.preventDefault();
+  const body={id:$("lpId").value?Number($("lpId").value):undefined,title:$("lpTitle").value,slug:$("lpSlug").value,
+    product_id:Number($("lpProduct").value)||null,active:Number($("lpActive").value),sections:lpSections};
+  try{const d=await api("/api/admin/landing",{method:"POST",body:JSON.stringify(body)});
+    $("landingMsg").style.color="#166534";
+    $("landingMsg").innerHTML=`Save হয়েছে ✅ Link: <a href="/landing?slug=${d.slug}" target="_blank">/landing?slug=${d.slug}</a>`;
+    await load()}
+  catch(err){$("landingMsg").style.color="#b91c1c";$("landingMsg").textContent=err.message}};
+lpSections=defaultSections();renderSections();
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
   $("pId").value=p.id;$("pName").value=p.name;$("pCat").value=p.category;$("pPrice").value=p.price;
   $("pOld").value=p.old_price||0;$("pEmoji").value=p.emoji||"🛍️";$("pActive").value=p.active;
