@@ -7,7 +7,7 @@
 <meta name="description" content="MD Store static eCommerce clone — GitHub থেকে Cloudflare Pages-এ live। Fashion, Electronics, Home & Living, Beauty products with Cash on Delivery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:"Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif;color:#0f172a;min-height:100vh;
@@ -105,6 +105,45 @@ body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .featu
 .radio-opt:has(input:checked){border-color:#16a34a;background:rgba(220,252,231,.85);box-shadow:0 10px 22px rgba(22,163,74,.18)}
 .radio-opt input{width:19px;height:19px;accent-color:#16a34a;flex:0 0 auto}
 .radio-opt .charge{margin-left:auto;font-weight:850;color:#14532d}
+
+/* ===== Premium design layer ===== */
+:root{--ink:#0b1f17;--emerald:#065f46;--emerald2:#047857;--gold:#c9a227;--gold2:#e7c65a;--cream:#faf7ef;--muted:#5b6b62}
+body{font-family:"Manrope","Hind Siliguri",system-ui,sans-serif!important;color:var(--ink);
+background:radial-gradient(1000px 520px at 6% -8%,rgba(6,95,70,.20),transparent 60%),radial-gradient(900px 500px at 96% -4%,rgba(201,162,39,.20),transparent 60%),linear-gradient(165deg,#f7f4ea,#fdfcf7 46%,#eef6f1)!important;background-attachment:fixed!important;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.01em}
+h1,h2,.logo,.side-logo{font-family:"Noto Serif Bengali","Manrope","Hind Siliguri",serif!important;letter-spacing:-.01em}
+button,input,select,textarea{font-family:"Manrope","Hind Siliguri",sans-serif!important}
+::selection{background:rgba(201,162,39,.35)}
+
+.hwrap{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 18px 44px rgba(6,60,44,.14)!important;border-radius:24px!important}
+.logo{font-size:27px!important;font-weight:800;color:var(--emerald)!important}
+.logo small{font-family:"Manrope","Hind Siliguri",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;font-weight:800}
+.search input{border:1.5px solid rgba(6,95,70,.16)!important;background:rgba(255,255,255,.92)!important;border-radius:999px!important;padding:13px 20px!important;box-shadow:inset 0 2px 8px rgba(6,60,44,.05)}
+.search input:focus{outline:2px solid rgba(201,162,39,.55);border-color:transparent!important}
+.cartbtn{background:linear-gradient(145deg,var(--emerald),var(--emerald2))!important;color:#fff!important;box-shadow:0 12px 26px rgba(6,95,70,.35)!important}
+nav{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 12px 30px rgba(6,60,44,.10)!important}
+nav button{font-weight:700;color:#23443a}
+nav button.active{background:linear-gradient(90deg,var(--emerald),var(--emerald2))!important;box-shadow:0 10px 22px rgba(6,95,70,.32)!important}
+.hero{background:linear-gradient(118deg,#04382a 0%,var(--emerald) 52%,#0a7a55 78%,#b8912a 130%)!important;border-radius:34px!important;padding:58px 46px!important;box-shadow:0 34px 70px rgba(4,56,42,.34)!important;border:1px solid rgba(231,198,90,.35)}
+.hero h1{font-size:clamp(34px,5.2vw,58px)!important;line-height:1.14!important;font-weight:800}
+.hero p{font-size:17.5px!important;opacity:.94}
+.hero .cta,.hero button{background:linear-gradient(90deg,var(--gold),var(--gold2))!important;color:#231a02!important;font-weight:800;border-radius:999px!important;box-shadow:0 14px 30px rgba(201,162,39,.42)}
+section h2,.sec-head h2{font-size:30px!important;color:var(--emerald)}
+.card{background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.98)!important;border-radius:26px!important;box-shadow:0 16px 36px rgba(6,60,44,.10)!important}
+.card:hover{transform:translateY(-6px)!important;box-shadow:0 30px 56px rgba(6,60,44,.19)!important;border-color:rgba(201,162,39,.5)!important}
+.card h3{font-weight:700;color:#12291f}
+.card .price,.price{color:var(--emerald)!important;font-weight:800}
+.card .off{background:linear-gradient(90deg,#b45309,var(--gold))!important;color:#fff}
+.orderbtn,.card .order,.buy,.checkout,.order{background:linear-gradient(90deg,var(--emerald),var(--emerald2))!important;box-shadow:0 12px 26px rgba(6,95,70,.32)!important;border-radius:14px!important;font-weight:800!important;letter-spacing:.01em}
+.orderbtn:hover,.checkout:hover{filter:brightness(1.08)}
+.cat-card,.feature,.brand{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 32px rgba(6,60,44,.09)!important;border-radius:24px!important}
+.cat-card:hover{transform:translateY(-4px);border-color:rgba(201,162,39,.55)!important}
+footer{background:linear-gradient(160deg,#04382a,#065f46)!important;color:#e7f2ec!important;border-radius:34px 34px 0 0}
+.modal .box,.panel{background:rgba(255,255,255,.88)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 34px 80px rgba(4,56,42,.28)!important}
+.radio-opt:has(input:checked){border-color:var(--emerald)!important;background:rgba(209,250,229,.75)!important}
+.radio-opt input{accent-color:var(--emerald)!important}
+.floatcart{background:linear-gradient(145deg,var(--emerald),var(--emerald2))!important;box-shadow:0 16px 36px rgba(6,95,70,.42)!important}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(201,162,39,.5);border-color:transparent!important}
 </style>
 </head>
 <body>
