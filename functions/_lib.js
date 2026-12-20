@@ -28,7 +28,7 @@ let catalogReady = false;
 export async function ensureCatalog(env) {
   if (catalogReady) return;
   try {
-    const ready = await env.DB.prepare("SELECT value FROM settings WHERE key='_ready'").first();
+    const ready = await env.DB.prepare("SELECT value FROM settings WHERE key='_ready2'").first();
     if (ready) { catalogReady = true; return; }
   } catch {}
   await env.DB.batch([
@@ -36,7 +36,11 @@ export async function ensureCatalog(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS sizes(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS colors(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL UNIQUE,hex TEXT DEFAULT '#16a34a',sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS incomplete_orders(id INTEGER PRIMARY KEY AUTOINCREMENT,session_id TEXT UNIQUE,customer_name TEXT,mobile TEXT,address TEXT,area TEXT DEFAULT 'dhaka',items TEXT DEFAULT '[]',subtotal INTEGER DEFAULT 0,delivery INTEGER DEFAULT 0,total INTEGER DEFAULT 0,ip TEXT,source TEXT DEFAULT 'store',created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS blocked_ips(ip TEXT PRIMARY KEY,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS landing_pages(id INTEGER PRIMARY KEY AUTOINCREMENT,slug TEXT UNIQUE NOT NULL,title TEXT,product_id INTEGER,sections TEXT DEFAULT '[]',active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP)"),
   ]);
+  try { await env.DB.prepare("ALTER TABLE orders ADD COLUMN ip TEXT").run(); } catch {}
   for (const col of ["sizes", "colors"]) {
     try { await env.DB.prepare(`ALTER TABLE products ADD COLUMN ${col} TEXT DEFAULT '[]'`).run(); } catch {}
   }
@@ -60,7 +64,7 @@ export async function ensureCatalog(env) {
   }
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS))
     await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)").bind(key, value).run();
-  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('_ready','1')").run();
+  await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('_ready2','1')").run();
   catalogReady = true;
 }
 
@@ -76,4 +80,16 @@ export async function catalogData(env, admin = false) {
   const settings = { ...DEFAULT_SETTINGS };
   for (const row of settingRows.results) if (!row.key.startsWith("_")) settings[row.key] = row.value;
   return { categories: categories.results, sizes: sizes.results, colors: colors.results, settings };
+}
+
+export function clientIp(request) {
+  return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
+}
+
+export async function isBlocked(env, ip) {
+  if (!ip) return false;
+  try {
+    const row = await env.DB.prepare("SELECT ip FROM blocked_ips WHERE ip=?").bind(ip).first();
+    return Boolean(row);
+  } catch { return false; }
 }
