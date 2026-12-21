@@ -196,11 +196,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(201,162,39,.5);bo
     <header><h3>🛒 আপনার কার্ট</h3><button class="x" onclick="closeCart()">✕</button></header>
     <div class="items" id="cartItems"></div>
     <div class="totals">
-      <div style="font-weight:800">Delivery charge — এলাকা বেছে নিন</div>
-      <div class="radio-group" id="areaRadios">
-        <label class="radio-opt"><input type="radio" name="area" value="dhaka" checked onchange="renderCart()">ঢাকার ভিতরে<span class="charge" id="chargeDhaka">৳60</span></label>
-        <label class="radio-opt"><input type="radio" name="area" value="outside" onchange="renderCart()">ঢাকার বাইরে<span class="charge" id="chargeOutside">৳120</span></label>
-      </div>
       <div><span>Subtotal</span><b id="subTotal">৳0</b></div>
       <div><span>Delivery charge</span><b id="delCharge">৳0</b></div>
       <div class="grand"><span>Total</span><span id="grandTotal">৳0</span></div>
