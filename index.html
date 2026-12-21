@@ -61,7 +61,7 @@ h2{font-size:25px;margin:38px 0 16px;display:flex;justify-content:space-between;
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
 .feat{background:rgba(255,255,255,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:24px;box-shadow:0 18px 38px rgba(15,23,42,.10)}
 .feat .ic{font-size:36px}.feat h3{margin:10px 0 6px}.feat p{margin:0;color:#475569;line-height:1.65}
-.brands{display:flex;gap:10px;flex-wrap:wrap}.brands span{background:rgba(255,255,255,.62);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.85);border-radius:999px;padding:11px 19px;font-weight:800;box-shadow:0 10px 24px rgba(15,23,42,.08)}
+
 footer{background:rgba(15,23,42,.88);backdrop-filter:blur(16px);color:#cbd5e1;margin-top:48px;border-top:1px solid rgba(255,255,255,.25)}
 footer .fwrap{max-width:1200px;margin:auto;padding:38px 16px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}footer h4{color:#fff;margin:0 0 10px}footer p,footer li{line-height:1.7}footer ul{list-style:none;padding:0;margin:0}
 .drawer{position:fixed;inset:0;z-index:60;display:none}.drawer.open{display:block}.shade{position:absolute;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(4px)}
@@ -88,7 +88,7 @@ nav{max-height:60px;transition:max-height .28s ease,opacity .28s ease}
 header.compact .search input{padding:8px 15px}header.compact .cartbtn{width:44px;height:44px}
 .floatcart{position:fixed;right:16px;bottom:18px;z-index:55;width:60px;height:60px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border-radius:999px;padding:0;box-shadow:0 18px 38px rgba(22,163,74,.45);opacity:0;transform:translateY(16px) scale(.92);pointer-events:none;transition:.28s}.floatcart svg{width:28px;height:28px;display:block}.floatcart b{position:absolute;top:-4px;right:-4px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:2px solid #fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800}
 .floatcart.show{opacity:1;transform:none;pointer-events:auto}
-body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .features,body.catmode #brandTitle,body.catmode .brands{display:none}
+body.catmode #hero,body.catmode #catTitle,body.catmode #cats,body.catmode .features{display:none}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){header{top:6px}.hwrap{flex-wrap:wrap}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.features{grid-template-columns:1fr}.hero{padding:34px 24px}.hero .big{display:none}footer .fwrap{grid-template-columns:1fr}
 .tile{height:auto;aspect-ratio:1/1;font-size:58px}.tile img{object-fit:contain}.cat img{height:118px;padding:8px}
@@ -136,7 +136,7 @@ section h2,.sec-head h2{font-size:30px!important;color:var(--emerald)}
 .card .off{background:linear-gradient(90deg,#b45309,var(--gold))!important;color:#fff}
 .orderbtn,.card .order,.buy,.checkout,.order{background:linear-gradient(90deg,var(--emerald),var(--emerald2))!important;box-shadow:0 12px 26px rgba(6,95,70,.32)!important;border-radius:14px!important;font-weight:800!important;letter-spacing:.01em}
 .orderbtn:hover,.checkout:hover{filter:brightness(1.08)}
-.cat-card,.feature,.brand{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 32px rgba(6,60,44,.09)!important;border-radius:24px!important}
+.cat-card,.feature{background:rgba(255,255,255,.74)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 32px rgba(6,60,44,.09)!important;border-radius:24px!important}
 .cat-card:hover{transform:translateY(-4px);border-color:rgba(201,162,39,.55)!important}
 footer{background:linear-gradient(160deg,#04382a,#065f46)!important;color:#e7f2ec!important;border-radius:34px 34px 0 0}
 .modal .box,.panel{background:rgba(255,255,255,.88)!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 34px 80px rgba(4,56,42,.28)!important}
@@ -182,9 +182,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid rgba(201,162,39,.5);bo
     <div class="feat"><div class="ic">🎧</div><h3>২৪/৭ কাস্টমার সাপোর্ট</h3><p>যেকোনো প্রশ্নের জন্য দিনরাত আমাদের সাথে যোগাযোগ করুন।</p></div>
     <div class="feat"><div class="ic">↩️</div><h3>সহজ রিটার্ন পলিসি</h3><p>পণ্য পছন্দ না হলে বা কোনো সমস্যা হলে রিটার্ন দেওয়ার ব্যবস্থা আছে।</p></div>
   </section>
-
-  <h2 id="brandTitle">ব্র্যান্ড</h2>
-  <section class="brands"><span>Apex</span><span>Bata</span><span>Samsung</span><span>Xiaomi</span><span>Walton</span><span>Aarong</span><span>Yellow</span><span>Ecstasy</span></section>
 </main>
 
 <footer><div class="fwrap">
