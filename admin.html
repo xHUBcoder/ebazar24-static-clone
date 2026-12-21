@@ -195,6 +195,41 @@ table{min-width:560px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(231,198,90,.55);border-radius:999px}
 .sidebar::-webkit-scrollbar-thumb:hover{background:rgba(231,198,90,.85)}
 @media(max-width:760px){.sidebar{top:10px!important;max-height:calc(100vh - 20px)}}
+
+/* ===== Sidebar drawer (reference style) ===== */
+.sidebar{background:linear-gradient(180deg,#0a1a2f,#081426)!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:20px 14px!important}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 8px 18px}
+.side-logo{font-family:"Manrope","Hind Siliguri",sans-serif!important;font-size:19px!important;font-weight:800!important;color:#fff!important;padding:0!important}
+.side-logo span{background:none!important;-webkit-background-clip:initial!important;color:#f97316!important}
+.side-close{display:none;background:transparent;border:0;color:#fff;font-size:19px;cursor:pointer;padding:6px}
+.menu{gap:4px!important}
+.menu button,.menu a{color:#cbd5e1!important;font-size:15px!important;font-weight:600!important;padding:12px 14px!important;border-radius:10px!important;flex-direction:row!important;text-align:left!important}
+.menu button:hover,.menu a:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.menu button.active{background:linear-gradient(90deg,#f96302,#fb7c1c)!important;color:#fff!important;font-weight:800!important;box-shadow:0 10px 24px rgba(249,99,2,.35)!important}
+.menu .group-head{letter-spacing:.06em;font-size:13.5px!important;font-weight:800!important;color:#e2e8f0!important;background:transparent!important}
+.menu .group-items{background:transparent!important;border-left:1px solid rgba(255,255,255,.14)!important;margin-left:22px!important;padding:2px 0 6px 12px!important;border-radius:0!important}
+.menu .group-items button{font-size:14.5px!important;padding:10px 12px!important;color:#aebdd0!important}
+.menu .group-items button.active{color:#fff!important}
+.menu .chev{margin-left:auto!important;background:transparent!important;color:#94a3b8!important;width:auto!important;height:auto!important;font-size:16px!important;transition:transform .22s}
+.menu .group:not(.closed) .chev{transform:rotate(180deg)}
+.menu .count{background:rgba(249,115,22,.22)!important;color:#fdba74!important}
+.menu button.active .count{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.menu .sep{background:rgba(255,255,255,.1)!important}
+.burger{display:none;background:#0a1a2f;color:#fff;border:0;border-radius:12px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 auto}
+.top{display:flex;align-items:center;gap:14px}
+.side-backdrop{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)!important}
+  .sidebar{position:fixed!important;top:0!important;left:0;bottom:0;width:min(300px,84vw);z-index:90;max-height:none!important;height:100dvh;
+    transform:translateX(-105%);transition:transform .3s ease;box-shadow:24px 0 60px rgba(2,8,23,.45)!important}
+  body.side-open .sidebar{transform:translateX(0)}
+  .side-close{display:block}
+  .burger{display:grid;place-items:center}
+  .side-backdrop{display:block;position:fixed;inset:0;background:rgba(2,8,23,.55);backdrop-filter:blur(2px);z-index:80;opacity:0;pointer-events:none;transition:opacity .3s}
+  body.side-open .side-backdrop{opacity:1;pointer-events:auto}
+  .menu button,.menu a{font-size:15px!important;padding:12px 14px!important}
+  .menu .group-items button{font-size:14.5px!important}
+}
 </style>
 </head>
 <body>
@@ -206,34 +241,45 @@ table{min-width:560px}
   </div>
 
   <div id="panel" class="hidden">
+   <div class="side-backdrop" id="sideBackdrop" onclick="closeSidebar()"></div>
    <div class="layout">
     <aside class="sidebar">
-      <div class="side-logo">MD <span>Store</span></div>
-      <div class="side-sub">Admin Panel — Cloudflare D1</div>
+      <div class="side-head"><div class="side-logo">MD Store <span>Admin</span></div>
+      <button class="side-close" onclick="closeSidebar()" aria-label="Close menu">✕</button></div>
       <nav class="menu">
-        <button data-page="dashboard" class="active" onclick="showPage('dashboard')"><span class="ic">🏠</span>Dashboard</button>
-        <div class="group closed" id="productsGroup">
-          <button class="group-head" onclick="toggleGroup()"><span class="ic">📦</span>Products<span class="chev" id="groupToggleIcon">+</span></button>
+        <button data-page="dashboard" class="active" onclick="showPage('dashboard')"><span class="ic">▦</span>Dashboard</button>
+        <div class="group closed" id="salesGroup">
+          <button class="group-head" onclick="toggleNavGroup('salesGroup')"><span class="ic">🛒</span>SALES<span class="chev">⌄</span></button>
           <div class="group-items">
-            <button data-page="products" onclick="showPage('products')"><span class="ic">📋</span>Products<span class="count" id="menuProductCount">0</span></button>
-            <button data-page="add" onclick="showPage('add')"><span class="ic">➕</span>Add Product</button>
-            <button data-page="categories" onclick="showPage('categories')"><span class="ic">🗂️</span>Category</button>
-            <button data-page="sizes" onclick="showPage('sizes')"><span class="ic">📏</span>Size</button>
-            <button data-page="colors" onclick="showPage('colors')"><span class="ic">🎨</span>Color</button>
+            <button data-page="orders" onclick="showPage('orders')">Orders<span class="count" id="menuPendingCount">0</span></button>
+            <button data-page="incomplete" onclick="showPage('incomplete')">Incomplete Orders<span class="count" id="menuIncompleteCount">0</span></button>
           </div>
         </div>
-        <button data-page="orders" onclick="showPage('orders')"><span class="ic">🧾</span>Orders<span class="count" id="menuPendingCount">0</span></button>
-        <button data-page="incomplete" onclick="showPage('incomplete')"><span class="ic">⏳</span>Incomplete Orders<span class="count" id="menuIncompleteCount">0</span></button>
-        <button data-page="landing" onclick="showPage('landing')"><span class="ic">🚀</span>Landing Pages</button>
-        <button data-page="blocked" onclick="showPage('blocked')"><span class="ic">🚫</span>IP Blocklist</button>
-        <button data-page="settings" onclick="showPage('settings')"><span class="ic">⚙️</span>Settings</button>
+        <div class="group closed" id="productsGroup">
+          <button class="group-head" onclick="toggleGroup()"><span class="ic">🏷️</span>CATALOG<span class="chev" id="groupToggleIcon">+</span></button>
+          <div class="group-items">
+            <button data-page="products" onclick="showPage('products')">Products<span class="count" id="menuProductCount">0</span></button>
+            <button data-page="add" onclick="showPage('add')">Add Product</button>
+            <button data-page="categories" onclick="showPage('categories')">Category</button>
+            <button data-page="sizes" onclick="showPage('sizes')">Size</button>
+            <button data-page="colors" onclick="showPage('colors')">Color</button>
+          </div>
+        </div>
+        <button data-page="landing" onclick="showPage('landing')"><span class="ic">▤</span>Landing Pages</button>
+        <div class="group closed" id="systemGroup">
+          <button class="group-head" onclick="toggleNavGroup('systemGroup')"><span class="ic">⚙️</span>SYSTEM<span class="chev">⌄</span></button>
+          <div class="group-items">
+            <button data-page="settings" onclick="showPage('settings')">Settings</button>
+            <button data-page="blocked" onclick="showPage('blocked')">IP Blocklist</button>
+          </div>
+        </div>
         <div class="sep"></div>
         <a href="/"><span class="ic">🛍️</span>Store দেখুন</a>
         <button onclick="logout()"><span class="ic">🚪</span>Logout</button>
       </nav>
     </aside>
     <div class="content">
-    <div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="sub">Products ও Orders — Cloudflare D1 database</div></div></div>
+    <div class="top"><button class="burger" onclick="openSidebar()" aria-label="Open menu">☰</button><div><h1 id="pageTitle">Dashboard</h1><div class="sub">Products ও Orders — Cloudflare D1 database</div></div></div>
 
     <section class="page active" id="page-dashboard"><section class="stats">
       <div class="stat"><b id="stProducts">0</b><span>Products</span></div>
@@ -376,8 +422,15 @@ async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Con
 $("loginForm").onsubmit=async e=>{e.preventDefault();pass=$("password").value;
   try{await api("/api/admin/login",{method:"POST"});sessionStorage.setItem("mdstore_admin",pass);show()}catch{$("loginMsg").textContent="ভুল password, আবার চেষ্টা করুন।"}};
 const PAGE_TITLES={dashboard:"Dashboard",products:"Products",add:"Add Product",orders:"Orders",categories:"Category",sizes:"Size",colors:"Color",settings:"Settings",incomplete:"Incomplete Orders",landing:"Landing Pages",blocked:"IP Blocklist"};
+
+function openSidebar(){document.body.classList.add("side-open")}
+function closeSidebar(){document.body.classList.remove("side-open")}
+function toggleNavGroup(id){document.getElementById(id).classList.toggle("closed")}
 function toggleGroup(){const g=$("productsGroup");g.classList.toggle("closed");$("groupToggleIcon").textContent=g.classList.contains("closed")?"+":"−"}
-function showPage(name){if(["products","add","categories","sizes","colors"].includes(name)){$("productsGroup").classList.remove("closed");$("groupToggleIcon").textContent="−"}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+function showPage(name){if(["products","add","categories","sizes","colors"].includes(name)){$("productsGroup").classList.remove("closed");$("groupToggleIcon").textContent="−"}
+  if(["orders","incomplete"].includes(name))$("salesGroup").classList.remove("closed");
+  if(["settings","blocked"].includes(name))$("systemGroup").classList.remove("closed");
+  if(window.innerWidth<=900)closeSidebar();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
   document.querySelectorAll(".menu button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
   $("pageTitle").textContent=PAGE_TITLES[name]||"Dashboard";window.scrollTo({top:0,behavior:"smooth"})}
 function logout(){sessionStorage.removeItem("mdstore_admin");location.reload()}
