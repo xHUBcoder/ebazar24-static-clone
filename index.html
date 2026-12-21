@@ -144,6 +144,10 @@ footer{background:linear-gradient(160deg,#04382a,#065f46)!important;color:#e7f2e
 .radio-opt input{accent-color:var(--emerald)!important}
 .floatcart{background:linear-gradient(145deg,var(--emerald),var(--emerald2))!important;box-shadow:0 16px 36px rgba(6,95,70,.42)!important}
 input:focus,textarea:focus,select:focus{outline:2px solid rgba(201,162,39,.5);border-color:transparent!important}
+
+/* Card price center */
+.card .body>div:has(.price){text-align:center}
+.card .price{display:inline-block}
 </style>
 </head>
 <body>
@@ -253,7 +257,7 @@ function renderGrid(){
    <article class="card" style="cursor:pointer" onclick="location.href='/product.html?id=${p.id}'"><div class="tile">${p.image_ids&&p.image_ids.length?`<img src="/api/image?id=${p.image_ids[0]}" alt="${p.name}" loading="lazy">`:p.em}</div><div class="body">
     <h3>${p.name}</h3>
     <div><span class="price">${money(p.price)}</span>${p.old?`<span class="old">${money(p.old)}</span><span class="off">-${Math.round((1-p.price/p.old)*100)}%</span>`:""}</div>
-    <div class="row"><button class="add" onclick="event.stopPropagation();addCart(${p.id})">অর্ডার করুন</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${p.id}'">Full Details</button></div>
+    <div class="row"><button class="add" onclick="event.stopPropagation();addCart(${p.id})">Add to Cart</button><button class="view" onclick="event.stopPropagation();location.href='/product.html?id=${p.id}'">Full Details</button></div>
    </div></article>`).join(""):`<div class="empty">কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
   requestAnimationFrame(fitTitles);
 }
